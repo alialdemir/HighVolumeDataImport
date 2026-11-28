@@ -1,0 +1,12 @@
+.git
+.github
+artifacts
+uploads
+benchmarks/**/artifacts
+**/bin
+**/obj
+**/.vs
+**/.idea
+readme.md
+*.md
+.env
