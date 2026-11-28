@@ -173,7 +173,9 @@ static async Task<BenchmarkResult> RunScenarioAsync(string connectionString, int
         {
             var prefix = $"W{worker}";
             var path = Path.Combine(storageRoot, $"{prefix}-{rows}.csv");
-            await GenerateCsvAsync(path, rows, prefix);
+            // Each worker gets a disjoint NationalId range; the merge uses OR across
+            // CustomerId/NationalId/Email, so colliding IDs would be skipped as duplicates.
+            await GenerateCsvAsync(path, rows, prefix, worker - 1);
             var job = ImportJob.Create(Path.GetFileName(path), path, new FileInfo(path).Length);
             setupDb.ImportJobs.Add(job);
             jobs.Add((job.Id, path, prefix));
@@ -184,6 +186,22 @@ static async Task<BenchmarkResult> RunScenarioAsync(string connectionString, int
 
     var before = GC.GetTotalAllocatedBytes(precise: true);
     var elapsedByWorker = new double[workers];
+
+    // Process.PeakWorkingSet64 returns 0 on macOS, so sample the live working set
+    // throughout the run and keep the maximum. This works on Linux and macOS.
+    using var samplingStop = new CancellationTokenSource();
+    long peakWorkingSetBytes = 0;
+    var sampler = Task.Run(async () =>
+    {
+        var process = Process.GetCurrentProcess();
+        while (!samplingStop.IsCancellationRequested)
+        {
+            var workingSet = process.WorkingSet64;
+            if (workingSet > peakWorkingSetBytes) peakWorkingSetBytes = workingSet;
+            try { await Task.Delay(20, samplingStop.Token); }
+            catch (OperationCanceledException) { break; }
+        }
+    });
 
     await Parallel.ForEachAsync(
         Enumerable.Range(0, workers),
@@ -210,9 +228,12 @@ static async Task<BenchmarkResult> RunScenarioAsync(string connectionString, int
             elapsedByWorker[index] = sw.Elapsed.TotalSeconds;
         });
 
+    samplingStop.Cancel();
+    await sampler;
+
     var totalElapsed = elapsedByWorker.Max();
     var allocatedMb = (GC.GetTotalAllocatedBytes(precise: true) - before) / (1024.0 * 1024);
-    var peakWorkingSetMb = Process.GetCurrentProcess().PeakWorkingSet64 / (1024.0 * 1024);
+    var peakWorkingSetMb = peakWorkingSetBytes / (1024.0 * 1024);
     var failedJobs = 0;
     var duplicates = 0;
 
@@ -244,7 +265,7 @@ static async Task<BenchmarkResult> RunScenarioAsync(string connectionString, int
     }
 }
 
-static async Task GenerateCsvAsync(string path, int rows, string prefix)
+static async Task GenerateCsvAsync(string path, int rows, string prefix, int workerIndex = 0)
 {
     await using var writer = new StreamWriter(path, append: false, new UTF8Encoding(false), 64 * 1024);
     await writer.WriteLineAsync("Customer ID,First Name,Last Name,National ID,Email,Phone,Birth Date,Created Date");
@@ -254,7 +275,7 @@ static async Task GenerateCsvAsync(string path, int rows, string prefix)
             $"{prefix}-{i:D9}",
             i % 5 == 0 ? "Ayşe" : "Ali",
             i % 7 == 0 ? "Yılmaz" : "Demir",
-            BuildValidTurkishId(i),
+            BuildValidTurkishId(i, workerIndex),
             $"{prefix.ToLowerInvariant()}.{i}@example.com",
             $"+90555{i:D7}",
             "1990-01-01",
@@ -262,11 +283,14 @@ static async Task GenerateCsvAsync(string path, int rows, string prefix)
     }
 }
 
-static string BuildValidTurkishId(int sequence)
+static string BuildValidTurkishId(int sequence, int workerIndex = 0)
 {
-    // Odd positions are kept at 5-9 so the checksum stays positive, while the
-    // sequence is encoded across all nine positions to keep generated IDs unique.
-    var oddPart = sequence / 10_000;
+    // Odd positions are kept at 5-9 so the checksum stays positive. The worker index is
+    // folded into the base-5 odd part so parallel scenarios never share a NationalId —
+    // the set-based merge treats matching NationalIds as duplicates across imports.
+    // Capacity: 5 base-5 digits hold up to 3124; 1M rows / 10K * 16 + 15 = 1615.
+    const int workerSlots = 16;
+    var oddPart = sequence / 10_000 * workerSlots + workerIndex;
     var evenPart = sequence % 10_000;
 
     var oddDigits = new int[5];
