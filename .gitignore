@@ -491,7 +491,9 @@ $RECYCLE.BIN/
 *.db-shm
 *.db-wal
 
-# Proje gereksinim dosyasi - bilincli olarak commit edilmez
-readme.md
+# Kök dizindeki gereksinim dosyasi bilincli olarak commit edilmez.
+# Kapsamli liste /readme.md oldugu icin docs/README.md etkilenmez
+# (buyuk/kucuk harf duyarli olmayan dosya sistemlerinde onemlidir).
+/readme.md
 # Yüklenen CSV dosyalari
 uploads/
