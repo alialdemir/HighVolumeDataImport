@@ -1,0 +1,59 @@
+using HighVolumeDataImport.Domain.Enums;
+
+namespace HighVolumeDataImport.Application.Imports;
+
+public sealed record ImportDto(
+    Guid Id,
+    string FileName,
+    long FileSize,
+    ImportStatus Status,
+    int TotalRecords,
+    int ProcessedRecords,
+    int SuccessfulRecords,
+    int FailedRecords,
+    int DuplicateRecords,
+    int CurrentBatch,
+    DateTimeOffset? StartedAt,
+    DateTimeOffset? CompletedAt,
+    DateTimeOffset CreatedAt,
+    string? ErrorMessage);
+
+public sealed record ImportSummaryDto(
+    Guid Id,
+    ImportStatus Status,
+    int TotalRecords,
+    int ProcessedRecords,
+    int SuccessfulRecords,
+    int FailedRecords,
+    int DuplicateRecords,
+    int CurrentBatch,
+    DateTimeOffset? StartedAt,
+    DateTimeOffset? CompletedAt,
+    double? DurationSeconds,
+    double? RecordsPerSecond,
+    double? ProgressPercent,
+    string? ErrorMessage);
+
+public sealed record ImportErrorDto(
+    int Id,
+    Guid ImportJobId,
+    int RowNumber,
+    ImportErrorType ErrorType,
+    string ErrorCode,
+    string ErrorMessage,
+    string? RawData,
+    DateTimeOffset CreatedAt);
+
+public sealed record CustomerDto(
+    int Id,
+    string CustomerId,
+    string FirstName,
+    string LastName,
+    string NationalId,
+    string Email,
+    string? Phone,
+    DateOnly? BirthDate,
+    DateTimeOffset CreatedDate,
+    DateTimeOffset ImportedAt);
+
+public sealed record UploadImportResult(Guid ImportId, ImportStatus Status, string Message);
