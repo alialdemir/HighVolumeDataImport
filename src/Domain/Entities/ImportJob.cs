@@ -146,7 +146,6 @@ public sealed class ImportJob
         Touch();
     }
 
-    /// <summary>Re-queues a failed, cancelled or partially completed import with clean counters.</summary>
     /// <summary>
     /// Returns an interrupted job to the queue while keeping committed batches, so a retry
     /// can resume after the last committed row instead of reprocessing the whole file.
