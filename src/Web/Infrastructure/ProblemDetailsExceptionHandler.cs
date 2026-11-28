@@ -55,9 +55,10 @@ public sealed class ProblemDetailsExceptionHandler : IExceptionHandler
         if (statusCode == StatusCodes.Status500InternalServerError)
             _logger.LogError(exception, "Unhandled exception for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
 
-        httpContext.Response.StatusCode = statusCode;
-        httpContext.Response.ContentType = "application/problem+json";
-        await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
+        // Results.Problem writes the RFC 7807 media type and serializes the payload with
+        // the application's configured JSON options. WriteAsJsonAsync would reset the
+        // content type to application/json and lose the problem+json contract.
+        await Results.Problem(problemDetails).ExecuteAsync(httpContext);
         return true;
     }
 }

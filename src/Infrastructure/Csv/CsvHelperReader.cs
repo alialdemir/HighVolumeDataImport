@@ -10,7 +10,7 @@ namespace HighVolumeDataImport.Infrastructure.Csv;
 /// Streaming CSV reader built on CsvHelper 34. Only one record is materialised at a time.
 /// Malformed rows are tagged instead of aborting the import so they can be reported per row.
 /// </summary>
-public sealed class CsvHelperReader : ICsvReader
+public sealed partial class CsvHelperReader : ICsvReader
 {
     private static readonly string[] RequiredHeaders =
         ["customerid", "firstname", "lastname", "nationalid", "email", "phone", "birthdate", "createddate"];
@@ -19,12 +19,16 @@ public sealed class CsvHelperReader : ICsvReader
     {
         PrepareStream(stream);
         using var csv = CsvReader.Create(stream, CreateOptions(), leaveOpen: true);
+        // In CsvHelper 34 the first ReadAsync consumes and registers the header row.
+        // Calling ReadHeaderAsync afterwards would promote the first data row to headers.
         if (!await csv.ReadAsync(cancellationToken)) return false;
-        await csv.ReadHeaderAsync(cancellationToken);
 
         var headers = csv.Headers;
         if (headers is null || headers.Count == 0) return false;
-        return RequiredHeaders.All(required => headers.Contains(required, StringComparer.OrdinalIgnoreCase));
+        // Header names exposed by the reader remain raw; NormalizeHeaderName only affects
+        // member mapping, so normalize here before comparing against required columns.
+        var normalized = headers.Select(Normalize).ToArray();
+        return RequiredHeaders.All(required => normalized.Contains(required, StringComparer.OrdinalIgnoreCase));
     }
 
     public async IAsyncEnumerable<CustomerCsvRow> ReadAsync(
@@ -78,7 +82,8 @@ public sealed class CsvHelperReader : ICsvReader
     private static string Normalize(string header) =>
         new string(header.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
-    private sealed class CsvRecord
+    [CsvRecord]
+    internal sealed partial class CsvRecord
     {
         [CsvColumn("Customer ID")]
         public string? CustomerId { get; set; }
