@@ -5,7 +5,7 @@ namespace HighVolumeDataImport.Application.Common.Validation;
 /// <summary>Shared parsing rules for CSV date/email fields, used by validation and insertion.</summary>
 public static class RowValueParser
 {
-    private static readonly string[] DateFormats = ["yyyy-MM-dd", "dd.MM.yyyy", "dd/MM/yyyy"];
+    private static readonly string[] DateFormats = ["yyyy-MM-dd", "yyyy/MM/dd", "dd.MM.yyyy", "dd/MM/yyyy"];
 
     public static string NormalizeEmail(string value) => value.Trim().ToLowerInvariant();
 

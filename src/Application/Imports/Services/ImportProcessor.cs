@@ -168,18 +168,12 @@ public sealed class ImportProcessor : IImportProcessor
 
                 if (customers.Count + errors.Count >= _options.BatchSize)
                 {
+                    // Check before committing: a cancellation that arrives while a batch is
+                    // being assembled must not cause another batch to be written.
+                    if (!await IsStillProcessingAsync(job, cancellationToken)) return;
+
                     await FlushAsync(job, customers, errors, ++batchNumber, batchStartRow, batchEndRow, cancellationToken);
                     batchStartRow = 0;
-                }
-
-                if (batchNumber > 0)
-                {
-                    var status = await _repository.GetStatusAsync(job.Id, cancellationToken);
-                    if (status is not ImportStatus.Processing)
-                    {
-                        _logger.LogInformation("Import {ImportId} stopped because its status changed to {Status}", job.Id, status);
-                        return;
-                    }
                 }
             }
         }
@@ -188,6 +182,8 @@ public sealed class ImportProcessor : IImportProcessor
 
         if (customers.Count > 0 || errors.Count > 0)
         {
+            if (!await IsStillProcessingAsync(job, cancellationToken)) return;
+
             await FlushAsync(job, customers, errors, ++batchNumber, batchStartRow, batchEndRow, cancellationToken);
         }
 
@@ -196,6 +192,15 @@ public sealed class ImportProcessor : IImportProcessor
 
         _logger.LogInformation("Import {ImportId} finished with status {Status}: {Processed} rows, {Successful} inserted, {Failed} failed, {Duplicates} duplicates",
             job.Id, job.Status, job.ProcessedRecords, job.SuccessfulRecords, job.FailedRecords, job.DuplicateRecords);
+    }
+
+    private async Task<bool> IsStillProcessingAsync(ImportJob job, CancellationToken cancellationToken)
+    {
+        var status = await _repository.GetStatusAsync(job.Id, cancellationToken);
+        if (status == ImportStatus.Processing) return true;
+
+        _logger.LogInformation("Import {ImportId} stopped because its status changed to {Status}", job.Id, status);
+        return false;
     }
 
     private async Task FlushAsync(
@@ -228,7 +233,7 @@ public sealed class ImportProcessor : IImportProcessor
         batch.Complete(customers.Count + failedCount + inFileDuplicates, insertResult.InsertedRows, failedCount);
         _db.ImportBatches.Add(batch);
         job.RecordBatch(
-            processed: customers.Count + failedCount + inFileDuplicates + duplicateCount,
+            processed: customers.Count + failedCount + inFileDuplicates,
             successful: insertResult.InsertedRows,
             failed: failedCount,
             duplicate: inFileDuplicates + duplicateCount,

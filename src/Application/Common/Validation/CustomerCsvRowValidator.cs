@@ -69,6 +69,6 @@ public sealed class CustomerCsvRowValidator : AbstractValidator<CustomerCsvRow>,
         Validate(new ValidationContext<CustomerCsvRow>(row))
             .Errors
             .Select(f => new RowValidationError(f.ErrorCode, f.ErrorMessage))
-            .DistinctBy(e => e.Code)
+            .DistinctBy(e => (e.Code, e.Message))
             .ToArray();
 }
