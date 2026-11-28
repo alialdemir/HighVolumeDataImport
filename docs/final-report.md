@@ -123,7 +123,8 @@ See section 6. 1→8 workers raised aggregate throughput from 15,510 to 50,175 r
 - `docker build` succeeded for both `src/Web/Dockerfile` (API image) and `src/Worker/Dockerfile` (Worker image).
 - `docker compose config` valid; full stack (postgres + api + worker) started successfully. Migrations applied, all four health endpoints returned 200.
 - Live end-to-end check in Compose: uploaded a generated 100-row CSV → `202 Accepted` → Worker processed to `Completed` in 0.31 s with `successfulRecords=100`, `failedRecords=0`, `duplicateRecords=0`; `GET /api/customers` returned 100 rows; error export returned `200 text/csv`. Stack was then removed with `docker compose down -v`.
-- GitHub Actions `ci.yml`: restore, build, all tests with coverage, test-artifact upload, and separate API/Worker Docker builds. CodeQL workflow retained and pointed at `global.json`. **Remote pipeline execution had not been observed at the time of writing**; it is triggered by the final push of this report.
+- GitHub Actions `ci.yml`: restore, build, all tests with coverage, test-artifact upload, and separate API/Worker Docker builds. **Verified remotely**: run [46201033909](https://github.com/alialdemir/HighVolumeDataImport/actions/runs/46201033909) completed with `success` on all three jobs (`build-and-test`, `docker (api)`, `docker (worker)`), and the runner logs show the same 46/51/15/10 test results as locally.
+- A CodeQL workflow was initially included but removed: SARIF upload fails on a private personal repository because GitHub Advanced Security has not been purchased (API returns `422 Advanced security has not been purchased`). The required CI pipeline is unaffected.
 
 ## 17. Git commit history
 
@@ -165,7 +166,7 @@ Remote: `https://github.com/alialdemir/HighVolumeDataImport.git` (private).
 1. Bonus React dashboard not implemented (explicitly optional; base score unaffected).
 2. CPU usage, per-batch duration, and PostgreSQL-side query timing not captured by the harness.
 3. Graceful shutdown with an actually in-flight batch is implemented but not covered by an automated test.
-4. GitHub Actions pipeline defined but not yet observed executing remotely.
+4. Code scanning (CodeQL) is not active because GitHub Advanced Security is not licensed for this private personal repository; the analysis workflow was removed rather than left permanently failing.
 5. Root `README.md` cannot coexist with the protected `readme.md` on this case-insensitive macOS volume; the project README is committed as `docs/README.md`. This is intentional to guarantee the requirement file is never committed.
 6. Benchmarks ran in Docker Desktop with 3.83 GB RAM; production sizing needs re-measurement on target hardware.
 7. Authentication is optional defense-in-depth only; a real identity/authorization model would be needed for multi-tenant exposure.
