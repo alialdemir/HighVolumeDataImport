@@ -13,5 +13,7 @@ public interface IApplicationDbContext
 
     DbSet<Customer> Customers { get; }
 
+    DbSet<ImportStatistics> ImportStatistics { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

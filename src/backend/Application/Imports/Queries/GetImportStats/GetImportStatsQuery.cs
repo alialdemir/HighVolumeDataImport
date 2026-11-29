@@ -1,5 +1,6 @@
 using HighVolumeDataImport.Application.Common.Interfaces;
 using HighVolumeDataImport.Application.Imports;
+using HighVolumeDataImport.Domain.Entities;
 
 namespace HighVolumeDataImport.Application.Imports.Queries.GetImportStats;
 
@@ -13,7 +14,7 @@ public sealed class GetImportStatsQueryHandler : IRequestHandler<GetImportStatsQ
 
     public async Task<ImportStatsDto> Handle(GetImportStatsQuery request, CancellationToken cancellationToken)
     {
-        var stats = await _repository.GetStatsAsync(cancellationToken);
+        var stats = await _repository.GetStatsAsync(ImportStatistics.LocalUserId, cancellationToken);
         return ImportMappings.ToDto(stats);
     }
 }

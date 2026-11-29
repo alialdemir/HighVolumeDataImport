@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using HighVolumeDataImport.Domain.Entities;
 using HighVolumeDataImport.Domain.Enums;
+using HighVolumeDataImport.Infrastructure.Data;
 using Hangfire.Server;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -125,7 +126,7 @@ public sealed class ApiIntegrationTests : WebIntegrationTestBase
     }
 
     [Test]
-    public async Task GetImportStats_ReturnsAggregatesFromDatabase()
+    public async Task GetImportStats_ReturnsPersistedUserStatistics()
     {
         var pending = ImportJob.Create("pending.csv", "/storage/pending.csv", 10);
 
@@ -147,7 +148,8 @@ public sealed class ApiIntegrationTests : WebIntegrationTestBase
         await using (var seed = CreateDb())
         {
             seed.ImportJobs.AddRange(pending, processing, completed, failed);
-            await seed.SaveChangesAsync();
+            await new ImportStatisticsWriter(seed)
+                .ApplyAndSaveAsync(ImportStatistics.LocalUserId, CancellationToken.None);
         }
 
         using var factory = CreateApiFactory();

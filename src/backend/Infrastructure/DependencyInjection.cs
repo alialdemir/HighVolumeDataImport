@@ -28,6 +28,7 @@ public static class DependencyInjection
 
         builder.Services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
         builder.Services.AddScoped<IImportRepository, ImportRepository>();
+        builder.Services.AddScoped<IImportStatsWriter, ImportStatisticsWriter>();
         builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
         builder.Services.AddSingleton<ICsvReader, CsvHelperReader>();
         builder.Services.AddScoped<ICustomerBulkImporter, PostgresCustomerBulkImporter>();

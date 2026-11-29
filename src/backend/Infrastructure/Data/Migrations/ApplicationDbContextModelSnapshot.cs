@@ -333,6 +333,66 @@ namespace HighVolumeDataImport.Infrastructure.Data.Migrations
                     b.ToTable("import_jobs", (string)null);
                 });
 
+            modelBuilder.Entity("HighVolumeDataImport.Domain.Entities.ImportStatistics", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("ActiveImports")
+                        .HasColumnType("integer")
+                        .HasColumnName("active_imports");
+
+                    b.Property<int>("CancelledImports")
+                        .HasColumnType("integer")
+                        .HasColumnName("cancelled_imports");
+
+                    b.Property<int>("CompletedImports")
+                        .HasColumnType("integer")
+                        .HasColumnName("completed_imports");
+
+                    b.Property<long>("DuplicateRecords")
+                        .HasColumnType("bigint")
+                        .HasColumnName("duplicate_records");
+
+                    b.Property<int>("FailedImports")
+                        .HasColumnType("integer")
+                        .HasColumnName("failed_imports");
+
+                    b.Property<long>("FailedRecords")
+                        .HasColumnType("bigint")
+                        .HasColumnName("failed_records");
+
+                    b.Property<int>("PartiallyCompletedImports")
+                        .HasColumnType("integer")
+                        .HasColumnName("partially_completed_imports");
+
+                    b.Property<long>("ProcessedRecords")
+                        .HasColumnType("bigint")
+                        .HasColumnName("processed_records");
+
+                    b.Property<long>("SuccessfulRecords")
+                        .HasColumnType("bigint")
+                        .HasColumnName("successful_records");
+
+                    b.Property<int>("TotalImports")
+                        .HasColumnType("integer")
+                        .HasColumnName("total_imports");
+
+                    b.Property<long>("TotalRecords")
+                        .HasColumnType("bigint")
+                        .HasColumnName("total_records");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("import_statistics", (string)null);
+                });
+
             modelBuilder.Entity("HighVolumeDataImport.Domain.Entities.ImportBatch", b =>
                 {
                     b.HasOne("HighVolumeDataImport.Domain.Entities.ImportJob", null)

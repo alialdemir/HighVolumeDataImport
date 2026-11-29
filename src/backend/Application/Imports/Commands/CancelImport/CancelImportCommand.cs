@@ -11,17 +11,20 @@ public sealed class CancelImportCommandHandler : IRequestHandler<CancelImportCom
 {
     private readonly IApplicationDbContext _db;
     private readonly IImportRepository _repository;
+    private readonly IImportStatsWriter _statsWriter;
     private readonly IBackgroundJobScheduler _scheduler;
     private readonly ILogger<CancelImportCommandHandler> _logger;
 
     public CancelImportCommandHandler(
         IApplicationDbContext db,
         IImportRepository repository,
+        IImportStatsWriter statsWriter,
         IBackgroundJobScheduler scheduler,
         ILogger<CancelImportCommandHandler> logger)
     {
         _db = db;
         _repository = repository;
+        _statsWriter = statsWriter;
         _scheduler = scheduler;
         _logger = logger;
     }
@@ -32,7 +35,7 @@ public sealed class CancelImportCommandHandler : IRequestHandler<CancelImportCom
         if (job is null) throw new NotFoundException(nameof(ImportJob), request.Id.ToString());
 
         job.Cancel();
-        await _db.SaveChangesAsync(cancellationToken);
+        await _statsWriter.ApplyAndSaveAsync(ImportStatistics.LocalUserId, cancellationToken);
 
         if (!string.IsNullOrWhiteSpace(job.HangfireJobId))
         {

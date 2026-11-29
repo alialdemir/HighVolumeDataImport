@@ -213,6 +213,7 @@ static async Task<BenchmarkResult> RunScenarioAsync(string connectionString, int
             var processor = new ImportProcessor(
                 db,
                 new ImportRepository(db),
+                new ImportStatisticsWriter(db),
                 storage,
                 new CsvHelperReader(),
                 new CustomerCsvRowValidator(),

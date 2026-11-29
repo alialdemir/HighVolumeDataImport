@@ -21,7 +21,7 @@ public class ImportCommandHandlerTests
         var job = TestSupport.NewProcessingJob();
         job.RecordBatch(10, 8, 1, 1, 1);
         job.Fail("boom");
-        var (handler, db, repository, scheduler) = CreateRetryHandler(job);
+        var (handler, db, repository, scheduler, statsWriter) = CreateRetryHandler(job);
         scheduler.Setup(s => s.EnqueueImportAsync(job.Id, It.IsAny<CancellationToken>())).ReturnsAsync("retry-job");
 
         var result = await handler.Handle(new RetryImportCommand(job.Id), CancellationToken.None);
@@ -33,14 +33,15 @@ public class ImportCommandHandlerTests
         job.ErrorMessage.ShouldBeNull();
         job.HangfireJobId.ShouldBe("retry-job");
         repository.Verify(r => r.DeleteBatchesAndErrorsAsync(job.Id, It.IsAny<CancellationToken>()), Times.Once);
-        db.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Exactly(2));
+        statsWriter.Verify(s => s.ApplyAndSaveAsync(ImportStatistics.LocalUserId, It.IsAny<CancellationToken>()), Times.Once);
+        db.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once); // Hangfire id only
         scheduler.Verify(s => s.EnqueueImportAsync(job.Id, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Test]
     public async Task Retry_WithUnknownId_ThrowsNotFound()
     {
-        var (handler, _, repository, scheduler) = CreateRetryHandler(null);
+        var (handler, _, repository, scheduler, _) = CreateRetryHandler(null);
 
         await Should.ThrowAsync<NotFoundException>(() =>
             handler.Handle(new RetryImportCommand(Guid.NewGuid()), CancellationToken.None));
@@ -53,7 +54,7 @@ public class ImportCommandHandlerTests
     public async Task Retry_FromProcessing_IsRejectedWithoutEnqueueing()
     {
         var job = TestSupport.NewProcessingJob();
-        var (handler, _, repository, scheduler) = CreateRetryHandler(job);
+        var (handler, _, repository, scheduler, _) = CreateRetryHandler(job);
 
         await Should.ThrowAsync<InvalidImportStateException>(() =>
             handler.Handle(new RetryImportCommand(job.Id), CancellationToken.None));
@@ -67,13 +68,13 @@ public class ImportCommandHandlerTests
     {
         var job = TestSupport.NewPendingJob();
         job.SetHangfireJobId("job-1");
-        var (handler, db, repository, scheduler) = CreateCancelHandler(job);
+        var (handler, _, _, scheduler, statsWriter) = CreateCancelHandler(job);
 
         var result = await handler.Handle(new CancelImportCommand(job.Id), CancellationToken.None);
 
         result.Status.ShouldBe(ImportStatus.Cancelled);
         job.Status.ShouldBe(ImportStatus.Cancelled);
-        db.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        statsWriter.Verify(s => s.ApplyAndSaveAsync(ImportStatistics.LocalUserId, It.IsAny<CancellationToken>()), Times.Once);
         scheduler.Verify(s => s.CancelAsync("job-1", It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -82,7 +83,7 @@ public class ImportCommandHandlerTests
     {
         var job = TestSupport.NewPendingJob();
         job.SetHangfireJobId("job-1");
-        var (handler, _, _, scheduler) = CreateCancelHandler(job);
+        var (handler, _, _, scheduler, _) = CreateCancelHandler(job);
         scheduler.Setup(s => s.CancelAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("storage down"));
 
@@ -95,7 +96,7 @@ public class ImportCommandHandlerTests
     public async Task Cancel_WithoutHangfireJobId_DoesNotCallScheduler()
     {
         var job = TestSupport.NewPendingJob();
-        var (handler, _, _, scheduler) = CreateCancelHandler(job);
+        var (handler, _, _, scheduler, _) = CreateCancelHandler(job);
 
         await handler.Handle(new CancelImportCommand(job.Id), CancellationToken.None);
 
@@ -105,7 +106,7 @@ public class ImportCommandHandlerTests
     [Test]
     public async Task Cancel_WithUnknownId_ThrowsNotFound()
     {
-        var (handler, _, _, scheduler) = CreateCancelHandler(null);
+        var (handler, _, _, scheduler, _) = CreateCancelHandler(null);
 
         await Should.ThrowAsync<NotFoundException>(() =>
             handler.Handle(new CancelImportCommand(Guid.NewGuid()), CancellationToken.None));
@@ -118,7 +119,7 @@ public class ImportCommandHandlerTests
     {
         var job = TestSupport.NewProcessingJob();
         job.Complete();
-        var (handler, _, _, _) = CreateCancelHandler(job);
+        var (handler, _, _, _, _) = CreateCancelHandler(job);
 
         await Should.ThrowAsync<InvalidImportStateException>(() =>
             handler.Handle(new CancelImportCommand(job.Id), CancellationToken.None));
@@ -128,7 +129,8 @@ public class ImportCommandHandlerTests
         RetryImportCommandHandler Handler,
         Mock<IApplicationDbContext> Db,
         Mock<IImportRepository> Repository,
-        Mock<IBackgroundJobScheduler> Scheduler) CreateRetryHandler(ImportJob? job)
+        Mock<IBackgroundJobScheduler> Scheduler,
+        Mock<IImportStatsWriter> StatsWriter) CreateRetryHandler(ImportJob? job)
     {
         var db = TestSupport.MockContext();
         var repository = new Mock<IImportRepository>();
@@ -139,16 +141,20 @@ public class ImportCommandHandlerTests
         var scheduler = new Mock<IBackgroundJobScheduler>();
         scheduler.Setup(s => s.EnqueueImportAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync("new-job");
+        var statsWriter = new Mock<IImportStatsWriter>();
+        statsWriter.Setup(s => s.ApplyAndSaveAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
 
-        return (new RetryImportCommandHandler(db.Object, repository.Object, scheduler.Object),
-            db, repository, scheduler);
+        return (new RetryImportCommandHandler(db.Object, repository.Object, statsWriter.Object, scheduler.Object),
+            db, repository, scheduler, statsWriter);
     }
 
     private static (
         CancelImportCommandHandler Handler,
         Mock<IApplicationDbContext> Db,
         Mock<IImportRepository> Repository,
-        Mock<IBackgroundJobScheduler> Scheduler) CreateCancelHandler(ImportJob? job)
+        Mock<IBackgroundJobScheduler> Scheduler,
+        Mock<IImportStatsWriter> StatsWriter) CreateCancelHandler(ImportJob? job)
     {
         var db = TestSupport.MockContext();
         var repository = new Mock<IImportRepository>();
@@ -157,9 +163,13 @@ public class ImportCommandHandlerTests
         var scheduler = new Mock<IBackgroundJobScheduler>();
         scheduler.Setup(s => s.CancelAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
+        var statsWriter = new Mock<IImportStatsWriter>();
+        statsWriter.Setup(s => s.ApplyAndSaveAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
 
         return (new CancelImportCommandHandler(
-                db.Object, repository.Object, scheduler.Object, NullLogger<CancelImportCommandHandler>.Instance),
-            db, repository, scheduler);
+                db.Object, repository.Object, statsWriter.Object, scheduler.Object,
+                NullLogger<CancelImportCommandHandler>.Instance),
+            db, repository, scheduler, statsWriter);
     }
 }

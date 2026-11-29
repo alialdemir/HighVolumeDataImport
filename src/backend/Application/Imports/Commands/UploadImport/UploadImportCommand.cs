@@ -19,6 +19,7 @@ public sealed class UploadImportCommandHandler : IRequestHandler<UploadImportCom
     private readonly IFileStorage _fileStorage;
     private readonly ICsvReader _csvReader;
     private readonly IBackgroundJobScheduler _scheduler;
+    private readonly IImportStatsWriter _statsWriter;
     private readonly ILogger<UploadImportCommandHandler> _logger;
 
     public UploadImportCommandHandler(
@@ -26,12 +27,14 @@ public sealed class UploadImportCommandHandler : IRequestHandler<UploadImportCom
         IFileStorage fileStorage,
         ICsvReader csvReader,
         IBackgroundJobScheduler scheduler,
+        IImportStatsWriter statsWriter,
         ILogger<UploadImportCommandHandler> logger)
     {
         _db = db;
         _fileStorage = fileStorage;
         _csvReader = csvReader;
         _scheduler = scheduler;
+        _statsWriter = statsWriter;
         _logger = logger;
     }
 
@@ -55,7 +58,8 @@ public sealed class UploadImportCommandHandler : IRequestHandler<UploadImportCom
 
             job = ImportJob.Create(request.FileName, storedPath, request.Length);
             _db.ImportJobs.Add(job);
-            await _db.SaveChangesAsync(cancellationToken);
+            // New job: +1 total import and +1 active import, written with the job itself.
+            await _statsWriter.ApplyAndSaveAsync(ImportStatistics.LocalUserId, cancellationToken);
 
             var hangfireJobId = await _scheduler.EnqueueImportAsync(job.Id, cancellationToken);
             job.SetHangfireJobId(hangfireJobId);
@@ -74,7 +78,8 @@ public sealed class UploadImportCommandHandler : IRequestHandler<UploadImportCom
                 _db.ImportJobs.Remove(job);
                 try
                 {
-                    await _db.SaveChangesAsync(CancellationToken.None);
+                    // Roll the job's contribution back together with its removal.
+                    await _statsWriter.ApplyAndSaveAsync(ImportStatistics.LocalUserId, CancellationToken.None);
                 }
                 catch (Exception cleanupException)
                 {

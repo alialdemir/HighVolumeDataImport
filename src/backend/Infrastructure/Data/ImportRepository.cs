@@ -77,22 +77,49 @@ public sealed class ImportRepository : IImportRepository
         return new PaginatedResult<ImportJob>(items, total, page, pageSize);
     }
 
-    public async Task<ImportStats> GetStatsAsync(CancellationToken cancellationToken)
+    public async Task<ImportStats> GetStatsAsync(string userId, CancellationToken cancellationToken)
     {
-        var stats = await _db.ImportJobs.AsNoTracking()
-            .GroupBy(_ => 1)
-            .Select(g => new ImportStats(
-                g.Count(),
-                g.Count(j => j.Status == ImportStatus.Completed),
-                g.Count(j => j.Status == ImportStatus.Pending || j.Status == ImportStatus.Processing),
-                g.Count(j => j.Status == ImportStatus.PartiallyCompleted),
-                g.Count(j => j.Status == ImportStatus.Failed),
-                g.Count(j => j.Status == ImportStatus.Cancelled),
-                g.Sum(j => (long)j.TotalRecords),
-                g.Sum(j => (long)j.ProcessedRecords),
-                g.Sum(j => (long)j.SuccessfulRecords),
-                g.Sum(j => (long)j.FailedRecords),
-                g.Sum(j => (long)j.DuplicateRecords)))
+        // İki farklı yaklaşım vardı:
+        //
+        // 1) ESKİ YAKLAŞIM (okuma anında hesaplama - artık kullanılmıyor):
+        //    Her dashboard isteğinde import_jobs tablosunu GROUP BY ile tarayıp
+        //    sayımları yeniden üretiyorduk. Veri büyüdükçe her okuma pahalılaşıyordu.
+        //
+        //    var stats = await _db.ImportJobs.AsNoTracking()
+        //        .GroupBy(_ => 1)
+        //        .Select(g => new ImportStats(
+        //            g.Count(),
+        //            g.Count(j => j.Status == ImportStatus.Completed),
+        //            g.Count(j => j.Status == ImportStatus.Pending || j.Status == ImportStatus.Processing),
+        //            g.Count(j => j.Status == ImportStatus.PartiallyCompleted),
+        //            g.Count(j => j.Status == ImportStatus.Failed),
+        //            g.Count(j => j.Status == ImportStatus.Cancelled),
+        //            g.Sum(j => (long)j.TotalRecords),
+        //            g.Sum(j => (long)j.ProcessedRecords),
+        //            g.Sum(j => (long)j.SuccessfulRecords),
+        //            g.Sum(j => (long)j.FailedRecords),
+        //            g.Sum(j => (long)j.DuplicateRecords)))
+        //        .FirstOrDefaultAsync(cancellationToken);
+        //
+        // 2) YENİ YAKLAŞIM (yazma anında hesaplama - aktif):
+        //    ImportStatisticsWriter, ImportJob değişikliklerinden delta üretip
+        //    kullanıcı bazlı import_statistics satırını güncelliyor. Okuma burada
+        //    sadece tek satırı alıyor; import_jobs hiç taranmıyor.
+
+        var stats = await _db.ImportStatistics.AsNoTracking()
+            .Where(s => s.UserId == userId)
+            .Select(s => new ImportStats(
+                s.TotalImports,
+                s.CompletedImports,
+                s.ActiveImports,
+                s.PartiallyCompletedImports,
+                s.FailedImports,
+                s.CancelledImports,
+                s.TotalRecords,
+                s.ProcessedRecords,
+                s.SuccessfulRecords,
+                s.FailedRecords,
+                s.DuplicateRecords))
             .FirstOrDefaultAsync(cancellationToken);
 
         return stats ?? new ImportStats(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);

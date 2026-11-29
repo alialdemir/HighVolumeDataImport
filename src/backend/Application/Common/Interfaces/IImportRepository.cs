@@ -27,7 +27,8 @@ public interface IImportRepository
         DateTimeOffset? to,
         CancellationToken cancellationToken);
 
-    Task<ImportStats> GetStatsAsync(CancellationToken cancellationToken);
+    /// <summary>Reads the persisted per-user counters; never aggregates import_jobs on read.</summary>
+    Task<ImportStats> GetStatsAsync(string userId, CancellationToken cancellationToken);
 
     Task<PaginatedResult<Customer>> ListCustomersAsync(
         int page,

@@ -22,6 +22,15 @@ Imported customer rows. `customer_id`, `national_id`, and `normalized_email` are
 
 The KVKK-sensitive fields are stored twice: raw `national_id`, `email`, `phone` for search/uniqueness, and `display_national_id`, `display_email`, `display_phone` for reads. Display values are masked once when the entity is created and written through the same COPY/merge path; the API responds with the display values only. Existing rows are backfilled by the `AddCustomerDisplayColumns` migration.
 
+### `import_statistics`
+
+One row per user (`user_id` primary key) holding the dashboard counters. There is no login system yet, so `ImportStatistics.LocalUserId` (`local-user`) is the single key; the schema is ready for real users later.
+
+Two approaches were used for the dashboard counters:
+
+1. **Previous (read-time aggregation):** `GetStatsAsync` ran a `GROUP BY` over `import_jobs` on every dashboard request. It was correct but rescanned the whole table each time. The old query is kept as a comment in `ImportRepository.GetStatsAsync` to make the difference explicit.
+2. **Current (write-time persistence):** `ImportStatisticsWriter` compares original and current values of tracked `ImportJob` entities, computes a delta (created/removed job, status change, batch counters), and applies it to the user's row in the same `SaveChangesAsync` as the job. `Pending` and `Processing` both count as active, so claiming a job produces no delta. `GetStatsAsync` now only reads that row; `import_jobs` is never aggregated on read. The `AddImportStatistics` migration backfills the row from existing jobs once.
+
 ## Duplicate policy
 
 1. **Within a file:** `CustomerId` → `NationalId` → normalized `Email` priority. The first key already seen in the current import rejects the row as `DuplicateInFile`.

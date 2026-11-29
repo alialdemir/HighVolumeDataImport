@@ -37,6 +37,10 @@ curl -F "file=@customers.csv" http://localhost:8080/api/imports
 
 Query: `page`, `pageSize`, optional `status` (`0=Pending`, `1=Processing`, `2=Completed`, `3=PartiallyCompleted`, `4=Failed`, `5=Cancelled` — serialized values follow the `ImportStatus` enum).
 
+### `GET /api/imports/stats`
+
+Returns the dashboard counters from the persisted per-user `import_statistics` row (`totalImports`, `completedImports`, `activeImports`, `partiallyCompletedImports`, `failedImports`, `cancelledImports`, plus total/processed/successful/failed/duplicate record counts). There is no authentication yet, so all traffic uses the single `local-user` row. The endpoint does not scan `import_jobs`; counters are updated when imports are created, batched, completed, cancelled or retried.
+
 ### `GET /api/imports/{id}`
 
 Returns the full `ImportDto`. `404` when unknown.

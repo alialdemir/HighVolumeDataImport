@@ -16,6 +16,7 @@ public sealed class ImportProcessor : IImportProcessor
 {
     private readonly IApplicationDbContext _db;
     private readonly IImportRepository _repository;
+    private readonly IImportStatsWriter _statsWriter;
     private readonly IFileStorage _fileStorage;
     private readonly ICsvReader _csvReader;
     private readonly ICsvRowValidator _rowValidator;
@@ -28,6 +29,7 @@ public sealed class ImportProcessor : IImportProcessor
     public ImportProcessor(
         IApplicationDbContext db,
         IImportRepository repository,
+        IImportStatsWriter statsWriter,
         IFileStorage fileStorage,
         ICsvReader csvReader,
         ICsvRowValidator rowValidator,
@@ -39,6 +41,7 @@ public sealed class ImportProcessor : IImportProcessor
     {
         _db = db;
         _repository = repository;
+        _statsWriter = statsWriter;
         _fileStorage = fileStorage;
         _csvReader = csvReader;
         _rowValidator = rowValidator;
@@ -92,7 +95,7 @@ public sealed class ImportProcessor : IImportProcessor
             if (status == ImportStatus.Processing)
             {
                 job.RequeueAfterInterruption(reason);
-                await _db.SaveChangesAsync(token);
+                await _statsWriter.ApplyAndSaveAsync(ImportStatistics.LocalUserId, token);
             }
         }
         catch (Exception ex)
@@ -188,7 +191,8 @@ public sealed class ImportProcessor : IImportProcessor
         }
 
         job.Complete(partiallyCompleted: job.FailedRecords > 0 || job.DuplicateRecords > 0);
-        await _db.SaveChangesAsync(cancellationToken);
+        // Active -> Completed/PartiallyCompleted plus final counters.
+        await _statsWriter.ApplyAndSaveAsync(ImportStatistics.LocalUserId, cancellationToken);
 
         _logger.LogInformation("Import {ImportId} finished with status {Status}: {Processed} rows, {Successful} inserted, {Failed} failed, {Duplicates} duplicates",
             job.Id, job.Status, job.ProcessedRecords, job.SuccessfulRecords, job.FailedRecords, job.DuplicateRecords);
@@ -239,7 +243,8 @@ public sealed class ImportProcessor : IImportProcessor
             duplicate: inFileDuplicates + duplicateCount,
             batchNumber);
 
-        await _db.SaveChangesAsync(cancellationToken);
+        // Counters changed in this batch; persist the delta with the job.
+        await _statsWriter.ApplyAndSaveAsync(ImportStatistics.LocalUserId, cancellationToken);
 
         customers.Clear();
         errors.Clear();

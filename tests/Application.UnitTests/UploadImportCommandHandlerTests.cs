@@ -85,12 +85,16 @@ public class UploadImportCommandHandlerTests
 
         var reader = new Mock<ICsvReader>();
         var scheduler = new Mock<IBackgroundJobScheduler>();
+        var statsWriter = new Mock<IImportStatsWriter>();
+        statsWriter.Setup(s => s.ApplyAndSaveAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
 
         var handler = new UploadImportCommandHandler(
             db.Object,
             storage.Object,
             reader.Object,
             scheduler.Object,
+            statsWriter.Object,
             NullLogger<UploadImportCommandHandler>.Instance);
 
         return (handler, storedJobs, storage, reader, scheduler);

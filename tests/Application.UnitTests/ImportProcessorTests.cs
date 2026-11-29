@@ -213,9 +213,14 @@ public class ImportProcessorTests
                 .Callback((Guid jobId, IReadOnlyList<ImportError> errors, CancellationToken token) => WrittenErrors.AddRange(errors))
                 .Returns(Task.CompletedTask);
 
+            var statsWriter = new Mock<IImportStatsWriter>();
+            statsWriter.Setup(s => s.ApplyAndSaveAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Returns(Task.CompletedTask);
+
             Processor = new ImportProcessor(
                 Db.Object,
                 Repository.Object,
+                statsWriter.Object,
                 Storage.Object,
                 CsvReader.Object,
                 new CustomerCsvRowValidator(),

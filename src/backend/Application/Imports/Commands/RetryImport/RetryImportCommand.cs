@@ -10,15 +10,18 @@ public sealed class RetryImportCommandHandler : IRequestHandler<RetryImportComma
 {
     private readonly IApplicationDbContext _db;
     private readonly IImportRepository _repository;
+    private readonly IImportStatsWriter _statsWriter;
     private readonly IBackgroundJobScheduler _scheduler;
 
     public RetryImportCommandHandler(
         IApplicationDbContext db,
         IImportRepository repository,
+        IImportStatsWriter statsWriter,
         IBackgroundJobScheduler scheduler)
     {
         _db = db;
         _repository = repository;
+        _statsWriter = statsWriter;
         _scheduler = scheduler;
     }
 
@@ -29,7 +32,8 @@ public sealed class RetryImportCommandHandler : IRequestHandler<RetryImportComma
 
         job.RequestRetry();
         await _repository.DeleteBatchesAndErrorsAsync(job.Id, cancellationToken);
-        await _db.SaveChangesAsync(cancellationToken);
+        // Retry moves a terminal job back to active and clears its counters.
+        await _statsWriter.ApplyAndSaveAsync(ImportStatistics.LocalUserId, cancellationToken);
 
         var hangfireJobId = await _scheduler.EnqueueImportAsync(job.Id, cancellationToken);
         job.SetHangfireJobId(hangfireJobId);
