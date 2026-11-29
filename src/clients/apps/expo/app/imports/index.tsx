@@ -6,10 +6,10 @@ import { Stack } from 'expo-router'
 export default function Screen() {
   return (
     <SafeArea style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: 'Import Geçmişi' }} />
+      <Stack.Screen options={{ title: 'Import History' }} />
       <AdminShell
-        title="Import Geçmişi"
-        subtitle="İşlemleri filtreleyin ve takip edin"
+        title="Import History"
+        subtitle="Filter and track imports"
       >
         <HistoryScreen />
       </AdminShell>

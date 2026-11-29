@@ -43,12 +43,12 @@ export function UploadScreen({
         gap="$3"
       >
         <YStack gap="$1">
-          <SizableText fontWeight="600">1. CSV dosyasını seçin</SizableText>
+          <SizableText fontWeight="600">1. Select a CSV file</SizableText>
           <Paragraph
             size="$2"
             color="$color10"
           >
-            Yalnızca .csv dosyaları kabul edilir. En büyük dosya boyutu 512 MiB'dır.
+            Only .csv files are accepted. Maximum file size is 512 MiB.
           </Paragraph>
         </YStack>
         <XStack
@@ -60,7 +60,7 @@ export function UploadScreen({
             onPress={onSelectFile}
             disabled={upload.isPending}
           >
-            Dosya seç
+            Choose file
           </Button>
           {file ? (
             <YStack
@@ -78,7 +78,7 @@ export function UploadScreen({
               </SizableText>
             </YStack>
           ) : (
-            <SizableText color="$color10">Henüz dosya seçilmedi.</SizableText>
+            <SizableText color="$color10">No file selected yet.</SizableText>
           )}
         </XStack>
         {validationError ? (
@@ -98,12 +98,12 @@ export function UploadScreen({
         gap="$3"
       >
         <YStack gap="$1">
-          <SizableText fontWeight="600">2. Yüklemeyi başlatın</SizableText>
+          <SizableText fontWeight="600">2. Start the upload</SizableText>
           <Paragraph
             size="$2"
             color="$color10"
           >
-            Dosya seçildiğinde backend doğrulaması yapılır ve işlem kuyruğa alınır.
+            When a file is selected, backend validation runs and the job is queued.
           </Paragraph>
         </YStack>
         {upload.isPending ? (
@@ -112,7 +112,7 @@ export function UploadScreen({
             items="center"
           >
             <Spinner size="small" />
-            <SizableText color="$color10">Yükleme sürüyor…</SizableText>
+            <SizableText color="$color10">Uploading…</SizableText>
           </XStack>
         ) : null}
         {requestError ? <ErrorView error={new Error(requestError)} /> : null}
@@ -122,7 +122,7 @@ export function UploadScreen({
               color="$green10"
               fontWeight="600"
             >
-              Yükleme kuyruğa alındı.
+              Upload queued.
             </SizableText>
             <SizableText size="$2">Import ID: {uploadedId}</SizableText>
           </YStack>
@@ -132,7 +132,7 @@ export function UploadScreen({
           disabled={!file || Boolean(validationError) || upload.isPending}
           onPress={() => void submit()}
         >
-          <SizableText color="#fff">Import oluştur</SizableText>
+          <SizableText color="#fff">Create import</SizableText>
         </Button>
       </Card>
     </YStack>

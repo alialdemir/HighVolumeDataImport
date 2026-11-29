@@ -17,17 +17,17 @@ const PAGE_SIZE = 20
 function errorTypeLabel(type: ImportErrorType): string {
   switch (type) {
     case ImportErrorType.Validation:
-      return 'Doğrulama'
+      return 'Validation'
     case ImportErrorType.Duplicate:
       return 'Duplicate'
     case ImportErrorType.Parse:
-      return 'Ayrıştırma'
+      return 'Parsing'
     case ImportErrorType.Database:
-      return 'Veritabanı'
+      return 'Database'
     case ImportErrorType.Unexpected:
-      return 'Beklenmeyen'
+      return 'Unexpected'
     default:
-      return 'Bilinmiyor'
+      return 'Unknown'
   }
 }
 
@@ -62,20 +62,20 @@ export function ErrorReportScreen({ id }: { id: string }) {
           variant="outlined"
           onPress={() => router.back()}
         >
-          Geri
+          Back
         </Button>
         <Button
           bg="$blue10"
           disabled={downloading}
           onPress={() => void download()}
         >
-          <SizableText color="#fff">{downloading ? 'Hazırlanıyor…' : 'CSV indir'}</SizableText>
+          <SizableText color="#fff">{downloading ? 'Preparing…' : 'Download CSV'}</SizableText>
         </Button>
         <Button
           variant="outlined"
           onPress={() => setShowRaw((current) => !current)}
         >
-          {showRaw ? 'Ham veriyi gizle' : 'Ham veriyi göster'}
+          {showRaw ? 'Hide raw data' : 'Show raw data'}
         </Button>
       </XStack>
 
@@ -91,7 +91,7 @@ export function ErrorReportScreen({ id }: { id: string }) {
         size="$2"
         color="$color10"
       >
-        Ham veri kişisel bilgi içerebilir; varsayılan olarak gizlidir.
+        Raw data may contain personal information; it is hidden by default.
       </SizableText>
 
       {query.isPending ? <LoadingView /> : null}
@@ -102,7 +102,7 @@ export function ErrorReportScreen({ id }: { id: string }) {
         />
       ) : null}
       {query.data?.items.length === 0 ? (
-        <SizableText color="$color10">Bu import için kayıtlı hata yok.</SizableText>
+        <SizableText color="$color10">No errors recorded for this import.</SizableText>
       ) : null}
 
       {query.data?.items.map((error) => (
@@ -118,7 +118,7 @@ export function ErrorReportScreen({ id }: { id: string }) {
             flexWrap="wrap"
             items="center"
           >
-            <SizableText fontWeight="600">Satır {error.rowNumber}</SizableText>
+            <SizableText fontWeight="600">Row {error.rowNumber}</SizableText>
             <SizableText
               size="$2"
               color="$color10"

@@ -68,7 +68,7 @@ public sealed class LocalFileStorage : IFileStorage
 
         if (!fullPath.StartsWith(prefix, StringComparison.Ordinal) && !fullPath.Equals(_basePath, StringComparison.Ordinal))
         {
-            throw new UnauthorizedAccessException("Dosya erişimi storage kökü dışında değil.");
+            throw new UnauthorizedAccessException("File access is outside the storage root.");
         }
 
         return fullPath;

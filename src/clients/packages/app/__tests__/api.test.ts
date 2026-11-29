@@ -100,7 +100,7 @@ describe('ApiClient', () => {
       .fn()
       .mockResolvedValue(
         problemResponse(
-          { title: 'Validation failed.', errors: { file: ['CSV dosyası zorunludur.'] } },
+          { title: 'Validation failed.', errors: { file: ['CSV file is required.'] } },
           400
         )
       )
@@ -110,7 +110,7 @@ describe('ApiClient', () => {
       name: 'ApiError',
       status: 400,
       message: 'Validation failed.',
-      problem: { errors: { file: ['CSV dosyası zorunludur.'] } },
+      problem: { errors: { file: ['CSV file is required.'] } },
     })
     await expect(api.getStats()).rejects.toBeInstanceOf(ApiError)
   })
@@ -162,7 +162,7 @@ describe('frontend helpers', () => {
   it('validates CSV uploads before sending them', () => {
     expect(validateCsvFile({ name: 'customers.CSV', size: 128 })).toBeNull()
     expect(validateCsvFile({ name: 'customers.xlsx', size: 128 })).toContain('.csv')
-    expect(validateCsvFile({ name: 'customers.csv', size: 0 })).toContain('boş')
+    expect(validateCsvFile({ name: 'customers.csv', size: 0 })).toContain('empty')
     expect(validateCsvFile({ name: 'customers.csv', size: MAX_CSV_BYTES + 1 })).toContain('512')
   })
 

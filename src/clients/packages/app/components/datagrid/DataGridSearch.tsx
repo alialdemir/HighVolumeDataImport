@@ -17,7 +17,7 @@ interface DataGridSearchProps {
 export const DataGridSearch = memo(function DataGridSearch({
   value,
   onChange,
-  placeholder = 'Ara...',
+  placeholder = 'Search...',
   expandedWidth = 220,
 }: DataGridSearchProps) {
   const inputRef = useRef<any>(null)
@@ -74,7 +74,7 @@ export const DataGridSearch = memo(function DataGridSearch({
         variant="outlined"
         borderWidth={1}
         borderColor="$borderColor"
-        {...gridLabelProps(isOpen ? 'Aramayı kapat' : 'Aramayı aç')}
+        {...gridLabelProps(isOpen ? 'Close search' : 'Open search')}
         icon={
           isOpen ? (
             <X

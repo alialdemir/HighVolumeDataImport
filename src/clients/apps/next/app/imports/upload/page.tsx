@@ -27,7 +27,7 @@ export default function Page() {
   return (
     <AdminShell
       title="CSV Upload"
-      subtitle="Yeni bir müşteri içe aktarma işlemi oluşturun"
+      subtitle="Create a new customer import job"
     >
       <UploadDropZone onFiles={setFile}>
         <UploadScreen

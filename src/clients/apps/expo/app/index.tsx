@@ -9,7 +9,7 @@ export default function Screen() {
       <Stack.Screen options={{ title: 'Dashboard' }} />
       <AdminShell
         title="Dashboard"
-        subtitle="Import işlemlerinin özeti"
+        subtitle="Summary of import operations"
       >
         <DashboardScreen />
       </AdminShell>

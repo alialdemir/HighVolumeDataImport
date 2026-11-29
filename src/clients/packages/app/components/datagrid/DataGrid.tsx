@@ -61,7 +61,7 @@ export const DataGrid = memo(function DataGrid<TData, TKey extends string = stri
   getRowKey,
   title,
   description,
-  emptyLabel = 'Kayıt bulunamadı.',
+  emptyLabel = 'No records found.',
 }: DataGridProps<TData, TKey>) {
   const isMobile = useIsMobile()
   const [isHovered, setIsHovered] = useState(false)
@@ -130,7 +130,7 @@ export const DataGrid = memo(function DataGrid<TData, TKey extends string = stri
                 variant="outlined"
                 borderWidth={1}
                 borderColor="$borderColor"
-                {...gridLabelProps('Listeyi yenile')}
+                {...gridLabelProps('Refresh list')}
                 icon={
                   <RotateCw
                     size={14}
@@ -174,7 +174,7 @@ export const DataGrid = memo(function DataGrid<TData, TKey extends string = stri
                 items="center"
                 justify="center"
               >
-                <SizableText color="$color10">Yükleniyor…</SizableText>
+                <SizableText color="$color10">Loading…</SizableText>
               </YStack>
             ) : rows.length === 0 ? (
               <YStack
@@ -218,7 +218,7 @@ export const DataGrid = memo(function DataGrid<TData, TKey extends string = stri
             opacity={0.6}
             pointerEvents="none"
           >
-            <SizableText color="$color10">Yenileniyor…</SizableText>
+            <SizableText color="$color10">Refreshing…</SizableText>
           </YStack>
         ) : null}
       </YStack>

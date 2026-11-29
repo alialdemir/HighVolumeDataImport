@@ -27,7 +27,7 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
     const term = searchInput.trim()
 
     if (term.length > SEARCH_MAX_LENGTH) {
-      setSearchError(`Arama en fazla ${SEARCH_MAX_LENGTH} karakter olabilir.`)
+      setSearchError(`Search can be at most ${SEARCH_MAX_LENGTH} characters.`)
       return
     }
 
@@ -46,7 +46,7 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
   const columns: DataGridColumn[] = [
     {
       key: 'fullName',
-      label: 'Ad Soyad',
+      label: 'Full name',
       width: 220,
       render: (_value, row) => (
         <SizableText
@@ -70,32 +70,32 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
     },
     {
       key: 'email',
-      label: 'E-posta',
+      label: 'Email',
       width: 220,
       type: 'copy',
-      copyLabel: 'E-posta',
+      copyLabel: 'Email',
     },
     {
       key: 'phone',
-      label: 'Telefon',
+      label: 'Phone',
       width: 140,
     },
     {
       key: 'nationalId',
-      label: 'T.C. Kimlik',
+      label: 'National ID',
       width: 150,
       type: 'copy',
-      copyLabel: 'T.C. Kimlik',
+      copyLabel: 'National ID',
     },
     {
       key: 'birthDate',
-      label: 'Doğum tarihi',
+      label: 'Birth date',
       width: 120,
       type: 'date',
     },
     {
       key: 'importedAt',
-      label: 'İçe aktarma',
+      label: 'Imported',
       width: 170,
       render: (_value, row) => (
         <SizableText
@@ -111,12 +111,12 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
     },
     {
       key: 'actions',
-      label: 'İşlemler',
+      label: 'Actions',
       width: 70,
       type: 'actions',
       actions: [
         {
-          text: 'Detay',
+          text: 'Details',
           icon: Eye,
           onPress: (row) => setSelectedId(row.customerId),
         },
@@ -147,13 +147,13 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
               justify="space-between"
               gap="$3"
             >
-              <Dialog.Title>Müşteri detayı</Dialog.Title>
+              <Dialog.Title>Customer details</Dialog.Title>
               <Dialog.Close asChild>
                 <Button
                   size="$3"
                   circular
                   chromeless
-                  aria-label="Detayı kapat"
+                  aria-label="Close details"
                   icon={
                     <X
                       size={18}
@@ -174,7 +174,7 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
               pt="$3"
               gap="$2"
             >
-              {detail.isPending ? <SizableText size="$2">Yükleniyor…</SizableText> : null}
+              {detail.isPending ? <SizableText size="$2">Loading…</SizableText> : null}
               {detail.isError ? <ErrorView error={detail.error} /> : null}
               {detail.data ? (
                 <YStack gap="$1">
@@ -182,12 +182,12 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
                     {detail.data.firstName} {detail.data.lastName}
                   </SizableText>
                   <SizableText size="$2">Customer ID: {detail.data.customerId}</SizableText>
-                  <SizableText size="$2">E-posta: {detail.data.email}</SizableText>
-                  <SizableText size="$2">Telefon: {detail.data.phone ?? '—'}</SizableText>
-                  <SizableText size="$2">T.C. Kimlik: {detail.data.nationalId}</SizableText>
-                  <SizableText size="$2">Doğum tarihi: {detail.data.birthDate ?? '—'}</SizableText>
+                  <SizableText size="$2">Email: {detail.data.email}</SizableText>
+                  <SizableText size="$2">Phone: {detail.data.phone ?? '—'}</SizableText>
+                  <SizableText size="$2">National ID: {detail.data.nationalId}</SizableText>
+                  <SizableText size="$2">Birth date: {detail.data.birthDate ?? '—'}</SizableText>
                   <SizableText size="$2">
-                    Kayıt: {formatDateTime(detail.data.createdDate)}
+                    Created: {formatDateTime(detail.data.createdDate)}
                   </SizableText>
                 </YStack>
               ) : null}
@@ -195,7 +195,7 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
 
             <XStack justify="flex-end">
               <Dialog.Close asChild>
-                <Button variant="outlined">Kapat</Button>
+                <Button variant="outlined">Close</Button>
               </Dialog.Close>
             </XStack>
           </Dialog.Content>
@@ -231,19 +231,19 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
         }}
         search={searchInput}
         onSearchChange={setSearchInput}
-        searchPlaceholder="Ad, soyad, Customer ID veya e-posta"
+        searchPlaceholder="First name, last name, Customer ID, or email"
         isLoading={query.isPending}
         isFetching={query.isFetching}
         onRefresh={() => void query.refetch()}
         onRowPress={(row) => setSelectedId((row as Customer).customerId)}
         getRowKey={(row) => (row as Customer).id}
-        title="Müşteriler"
+        title="Customers"
         description={
           query.data
-            ? `${query.data.totalCount} müşteri listeleniyor. Satıra tıklayarak detayı görebilirsiniz.`
+            ? `${query.data.totalCount} customers listed. Click a row to view details.`
             : undefined
         }
-        emptyLabel="Aramaya uygun müşteri bulunamadı."
+        emptyLabel="No customers match your search."
       />
     </YStack>
   )

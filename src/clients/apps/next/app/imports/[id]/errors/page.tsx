@@ -8,7 +8,7 @@ export default function Page() {
   const params = useParams<{ id: string }>()
   return (
     <AdminShell
-      title="Hata Raporu"
+      title="Error Report"
       subtitle={params.id}
     >
       <ErrorReportScreen id={params.id} />

@@ -17,13 +17,13 @@ import { formatDateTime, formatNumber } from '../../lib/format'
 const PAGE_SIZE = 20
 
 const statusOptions: Array<{ label: string; value: ImportStatus | undefined }> = [
-  { label: 'Tümü', value: undefined },
-  { label: 'Bekliyor', value: Status.Pending },
-  { label: 'İşleniyor', value: Status.Processing },
-  { label: 'Tamamlandı', value: Status.Completed },
-  { label: 'Kısmen tamamlandı', value: Status.PartiallyCompleted },
-  { label: 'Başarısız', value: Status.Failed },
-  { label: 'İptal edildi', value: Status.Cancelled },
+  { label: 'All', value: undefined },
+  { label: 'Pending', value: Status.Pending },
+  { label: 'Processing', value: Status.Processing },
+  { label: 'Completed', value: Status.Completed },
+  { label: 'Partially completed', value: Status.PartiallyCompleted },
+  { label: 'Failed', value: Status.Failed },
+  { label: 'Cancelled', value: Status.Cancelled },
 ]
 
 const validDateOrEmpty = (value: string) =>
@@ -31,17 +31,17 @@ const validDateOrEmpty = (value: string) =>
 
 const filterSchema = z
   .object({
-    search: z.string().max(200, 'Arama en fazla 200 karakter olabilir.'),
+    search: z.string().max(200, 'Search can be at most 200 characters.'),
     status: z.number().nullable(),
-    from: z.string().refine(validDateOrEmpty, 'Geçerli bir başlangıç tarihi girin.'),
-    to: z.string().refine(validDateOrEmpty, 'Geçerli bir bitiş tarihi girin.'),
+    from: z.string().refine(validDateOrEmpty, 'Enter a valid start date.'),
+    to: z.string().refine(validDateOrEmpty, 'Enter a valid end date.'),
   })
   .refine(
     (values) =>
       !values.from ||
       !values.to ||
       new Date(values.from).getTime() <= new Date(values.to).getTime(),
-    { message: 'Başlangıç tarihi bitiş tarihinden sonra olamaz.', path: ['from'] }
+    { message: 'Start date cannot be after end date.', path: ['from'] }
   )
 
 type FilterForm = z.infer<typeof filterSchema>
@@ -88,14 +88,14 @@ export function HistoryScreen() {
               size="$2"
               color="$color10"
             >
-              Dosya adı
+              File name
             </SizableText>
             <Controller
               control={control}
               name="search"
               render={({ field }) => (
                 <Input
-                  placeholder="Örn. customers.csv"
+                  placeholder="e.g. customers.csv"
                   value={field.value}
                   onChangeText={field.onChange}
                 />
@@ -110,7 +110,7 @@ export function HistoryScreen() {
               size="$2"
               color="$color10"
             >
-              Başlangıç
+              Start
             </SizableText>
             <Controller
               control={control}
@@ -132,7 +132,7 @@ export function HistoryScreen() {
               size="$2"
               color="$color10"
             >
-              Bitiş
+              End
             </SizableText>
             <Controller
               control={control}
@@ -150,7 +150,7 @@ export function HistoryScreen() {
             bg="$blue10"
             onPress={() => void handleSubmit(apply)()}
           >
-            <SizableText color="#fff">Filtrele</SizableText>
+            <SizableText color="#fff">Filter</SizableText>
           </Button>
         </XStack>
 
@@ -212,7 +212,7 @@ export function HistoryScreen() {
         />
       ) : null}
       {query.data?.items.length === 0 ? (
-        <SizableText color="$color10">Filtreye uyan import işlemi bulunamadı.</SizableText>
+        <SizableText color="$color10">No imports match the filters.</SizableText>
       ) : null}
 
       {query.data?.items.map((job) => (
@@ -256,9 +256,9 @@ export function HistoryScreen() {
             flexWrap="wrap"
             pt="$2"
           >
-            <SizableText size="$2">Toplam: {formatNumber(job.totalRecords)}</SizableText>
-            <SizableText size="$2">Başarılı: {formatNumber(job.successfulRecords)}</SizableText>
-            <SizableText size="$2">Hatalı: {formatNumber(job.failedRecords)}</SizableText>
+            <SizableText size="$2">Total: {formatNumber(job.totalRecords)}</SizableText>
+            <SizableText size="$2">Successful: {formatNumber(job.successfulRecords)}</SizableText>
+            <SizableText size="$2">Failed: {formatNumber(job.failedRecords)}</SizableText>
             <SizableText size="$2">Duplicate: {formatNumber(job.duplicateRecords)}</SizableText>
           </XStack>
         </Card>

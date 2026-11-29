@@ -6,8 +6,8 @@ import { CustomersScreen } from 'app/features/customers/screen'
 export default function Page() {
   return (
     <AdminShell
-      title="Müşteriler"
-      subtitle="İçe aktarılan müşteri kayıtlarını arayın"
+      title="Customers"
+      subtitle="Search imported customer records"
     >
       <CustomersScreen />
     </AdminShell>

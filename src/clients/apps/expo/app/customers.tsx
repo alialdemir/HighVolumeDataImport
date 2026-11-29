@@ -6,10 +6,10 @@ import { Stack } from 'expo-router'
 export default function Screen() {
   return (
     <SafeArea style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: 'Müşteriler' }} />
+      <Stack.Screen options={{ title: 'Customers' }} />
       <AdminShell
-        title="Müşteriler"
-        subtitle="İçe aktarılan kayıtlar"
+        title="Customers"
+        subtitle="Imported records"
       >
         <CustomersScreen />
       </AdminShell>

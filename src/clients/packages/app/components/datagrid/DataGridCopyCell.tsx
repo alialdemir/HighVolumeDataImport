@@ -14,7 +14,7 @@ interface DataGridCopyCellProps {
   copyLabel?: string
 }
 
-export const DataGridCopyCell = memo(({ value, copyLabel = 'değer' }: DataGridCopyCellProps) => {
+export const DataGridCopyCell = memo(({ value, copyLabel = 'value' }: DataGridCopyCellProps) => {
   const [copied, setCopied] = useState(false)
   const [failed, setFailed] = useState(false)
   const text = value != null ? String(value) : ''
@@ -79,7 +79,7 @@ export const DataGridCopyCell = memo(({ value, copyLabel = 'değer' }: DataGridC
           size="$2"
           circular
           chromeless
-          {...gridLabelProps(`${copyLabel} kopyala`)}
+          {...gridLabelProps(`Copy ${copyLabel}`)}
           icon={
             copied ? (
               <Check

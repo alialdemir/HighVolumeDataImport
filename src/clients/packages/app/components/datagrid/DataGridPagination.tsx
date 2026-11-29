@@ -51,7 +51,7 @@ export const DataGridPagination = memo(function DataGridPagination({
             size="$2"
             color="$color11"
           >
-            Göster
+            Show
           </SizableText>
 
           <Popover

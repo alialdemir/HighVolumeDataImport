@@ -51,7 +51,7 @@ public sealed class UploadImportCommandHandler : IRequestHandler<UploadImportCom
                 {
                     throw new ValidationException(new Dictionary<string, string[]>
                     {
-                        ["File"] = ["CSV başlığı geçersiz. Beklenen alanlar: Customer ID, First Name, Last Name, National ID, Email, Phone, Birth Date, Created Date."]
+                        ["File"] = ["Invalid CSV header. Expected fields: Customer ID, First Name, Last Name, National ID, Email, Phone, Birth Date, Created Date."]
                     });
                 }
             }
@@ -68,7 +68,7 @@ public sealed class UploadImportCommandHandler : IRequestHandler<UploadImportCom
             _logger.LogInformation("Import {ImportId} queued as job {JobId} ({FileName}, {FileSize} bytes)",
                 job.Id, hangfireJobId, job.FileName, job.FileSize);
 
-            return new UploadImportResult(job.Id, job.Status, "Import işlemi kuyruğa alındı.");
+            return new UploadImportResult(job.Id, job.Status, "Import job queued.");
         }
         catch
         {

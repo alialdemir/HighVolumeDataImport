@@ -25,7 +25,7 @@ public sealed class Imports : IEndpointGroup
                 {
                     throw new Application.Common.Exceptions.ValidationException(new Dictionary<string, string[]>
                     {
-                        ["file"] = ["CSV dosyası zorunludur."]
+                        ["file"] = ["CSV file is required."]
                     });
                 }
 

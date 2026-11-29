@@ -1,7 +1,7 @@
 import { Button, Paragraph, Spinner, YStack } from '@my/ui'
 import { errorMessage } from '../lib/format'
 
-export function LoadingView({ label = 'Yükleniyor…' }: { label?: string }) {
+export function LoadingView({ label = 'Loading…' }: { label?: string }) {
   return (
     <YStack
       items="center"
@@ -49,7 +49,7 @@ export function ErrorView({ error, onRetry }: { error: unknown; onRetry?: () => 
       >
         {errorMessage(error)}
       </Paragraph>
-      {onRetry ? <Button onPress={onRetry}>Tekrar dene</Button> : null}
+      {onRetry ? <Button onPress={onRetry}>Try again</Button> : null}
     </YStack>
   )
 }

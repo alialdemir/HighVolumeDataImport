@@ -55,7 +55,7 @@ export const DataGridActionsCell = memo(
             circular
             chromeless
             icon={<MoreVertical size={16} />}
-            {...gridLabelProps('Satır işlemleri')}
+            {...gridLabelProps('Row actions')}
             onPress={(event: unknown) =>
               (event as { stopPropagation?: () => void } | undefined)?.stopPropagation?.()
             }

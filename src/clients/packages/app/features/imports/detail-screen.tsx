@@ -61,7 +61,7 @@ export function ImportDetailScreen({ id }: { id: string }) {
   const [actionError, setActionError] = useState<string | null>(null)
   const [actionSuccess, setActionSuccess] = useState<string | null>(null)
 
-  if (importQuery.isPending) return <LoadingView label="Import detayı alınıyor…" />
+  if (importQuery.isPending) return <LoadingView label="Loading import details…" />
   if (importQuery.isError) {
     return (
       <ErrorView
@@ -75,7 +75,7 @@ export function ImportDetailScreen({ id }: { id: string }) {
   const summary = summaryQuery.data
   const active = isActiveImportStatus(job.status)
   const action = pendingAction === 'retry' ? retry : cancel
-  const actionLabel = pendingAction === 'retry' ? 'Yeniden dene' : 'İptal et'
+  const actionLabel = pendingAction === 'retry' ? 'Retry' : 'Cancel'
 
   const openAction = (next: 'retry' | 'cancel') => {
     setActionError(null)
@@ -87,9 +87,7 @@ export function ImportDetailScreen({ id }: { id: string }) {
     setActionError(null)
     try {
       await action.mutateAsync(id)
-      setActionSuccess(
-        pendingAction === 'retry' ? 'Yeniden deneme kuyruğa alındı.' : 'İptal talebi gönderildi.'
-      )
+      setActionSuccess(pendingAction === 'retry' ? 'Retry queued.' : 'Cancellation request sent.')
       setPendingAction(null)
     } catch (error) {
       setActionError(errorMessage(error))
@@ -106,13 +104,13 @@ export function ImportDetailScreen({ id }: { id: string }) {
           variant="outlined"
           onPress={() => router.back()}
         >
-          Geri
+          Back
         </Button>
         <Button
           variant="outlined"
           onPress={() => router.push(`/imports/${id}/errors`)}
         >
-          Hata raporu
+          Error report
         </Button>
         {active ? (
           <Button
@@ -120,7 +118,7 @@ export function ImportDetailScreen({ id }: { id: string }) {
             disabled={cancel.isPending}
             onPress={() => openAction('cancel')}
           >
-            <SizableText color="#fff">İşlemi iptal et</SizableText>
+            <SizableText color="#fff">Cancel import</SizableText>
           </Button>
         ) : (
           <Button
@@ -128,7 +126,7 @@ export function ImportDetailScreen({ id }: { id: string }) {
             disabled={retry.isPending}
             onPress={() => openAction('retry')}
           >
-            <SizableText color="#fff">Yeniden dene</SizableText>
+            <SizableText color="#fff">Retry</SizableText>
           </Button>
         )}
       </XStack>
@@ -171,19 +169,19 @@ export function ImportDetailScreen({ id }: { id: string }) {
         </XStack>
         <Separator />
         <InfoRow
-          label="Dosya boyutu"
+          label="File size"
           value={formatBytes(job.fileSize)}
         />
         <InfoRow
-          label="Oluşturulma"
+          label="Created"
           value={formatDateTime(job.createdAt)}
         />
         <InfoRow
-          label="Başlangıç"
+          label="Started"
           value={formatDateTime(job.startedAt)}
         />
         <InfoRow
-          label="Bitiş"
+          label="Completed"
           value={formatDateTime(job.completedAt)}
         />
         {job.errorMessage ? (
@@ -206,7 +204,7 @@ export function ImportDetailScreen({ id }: { id: string }) {
           items="center"
           justify="space-between"
         >
-          <SizableText fontWeight="700">İlerleme</SizableText>
+          <SizableText fontWeight="700">Progress</SizableText>
           <SizableText
             size="$2"
             color="$color10"
@@ -231,25 +229,25 @@ export function ImportDetailScreen({ id }: { id: string }) {
           gap="$3"
           flexWrap="wrap"
         >
-          <SizableText size="$2">Toplam: {formatNumber(job.totalRecords)}</SizableText>
-          <SizableText size="$2">İşlenen: {formatNumber(job.processedRecords)}</SizableText>
+          <SizableText size="$2">Total: {formatNumber(job.totalRecords)}</SizableText>
+          <SizableText size="$2">Processed: {formatNumber(job.processedRecords)}</SizableText>
           <SizableText size="$2">Batch: {formatNumber(job.currentBatch)}</SizableText>
         </XStack>
         <Separator />
         <InfoRow
-          label="Süre"
+          label="Duration"
           value={formatDuration(summary?.durationSeconds)}
         />
         <InfoRow
-          label="Hız"
+          label="Rate"
           value={formatRate(summary?.recordsPerSecond)}
         />
         <InfoRow
-          label="Başarılı"
+          label="Successful"
           value={formatNumber(job.successfulRecords)}
         />
         <InfoRow
-          label="Hatalı"
+          label="Failed"
           value={formatNumber(job.failedRecords)}
         />
         <InfoRow
@@ -282,9 +280,9 @@ export function ImportDetailScreen({ id }: { id: string }) {
             gap="$4"
             maxWidth={420}
           >
-            <Dialog.Title>{actionLabel} onaylanıyor</Dialog.Title>
+            <Dialog.Title>{actionLabel} confirmation</Dialog.Title>
             <Dialog.Description>
-              Bu işlem {id} numaralı import için gerçek backend API'sine gönderilecek.
+              This action will be sent to the real backend API for import {id}.
             </Dialog.Description>
             {actionError ? (
               <SizableText
@@ -299,7 +297,7 @@ export function ImportDetailScreen({ id }: { id: string }) {
               justify="flex-end"
             >
               <Dialog.Close asChild>
-                <Button variant="outlined">Vazgeç</Button>
+                <Button variant="outlined">Cancel</Button>
               </Dialog.Close>
               <Button
                 bg="$blue10"
@@ -307,7 +305,7 @@ export function ImportDetailScreen({ id }: { id: string }) {
                 onPress={() => void confirm()}
               >
                 <SizableText color="#fff">
-                  {action.isPending ? 'Gönderiliyor…' : 'Onayla'}
+                  {action.isPending ? 'Submitting…' : 'Confirm'}
                 </SizableText>
               </Button>
             </XStack>

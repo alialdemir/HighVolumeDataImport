@@ -11,17 +11,17 @@ public sealed class UploadImportCommandValidator : AbstractValidator<UploadImpor
         var limits = options.Value;
 
         RuleFor(c => c.FileName)
-            .NotEmpty().WithMessage("Dosya adı zorunludur.")
+            .NotEmpty().WithMessage("File name is required.")
             .Must(name => !name.Contains("..") && !name.Contains('/') && !name.Contains('\\'))
-            .WithMessage("Dosya adı geçersiz.")
+            .WithMessage("File name is invalid.")
             .Must(name => limits.AllowedExtensions.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase))
-            .WithMessage("Sadece .csv dosyaları kabul edilir.");
+            .WithMessage("Only .csv files are accepted.");
 
         RuleFor(c => c.Length)
-            .GreaterThan(0).WithMessage("Dosya boş olamaz.")
+            .GreaterThan(0).WithMessage("File cannot be empty.")
             .LessThanOrEqualTo(limits.MaxFileSizeBytes)
-            .WithMessage($"Dosya boyutu en fazla {limits.MaxFileSizeBytes / (1024 * 1024)} MB olabilir.");
+            .WithMessage($"File size can be at most {limits.MaxFileSizeBytes / (1024 * 1024)} MB.");
 
-        RuleFor(c => c.Content).NotNull().WithMessage("Dosya içeriği zorunludur.");
+        RuleFor(c => c.Content).NotNull().WithMessage("File content is required.");
     }
 }

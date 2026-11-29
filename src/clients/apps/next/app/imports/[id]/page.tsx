@@ -8,7 +8,7 @@ export default function Page() {
   const params = useParams<{ id: string }>()
   return (
     <AdminShell
-      title="Import Detayı"
+      title="Import Details"
       subtitle={params.id}
     >
       <ImportDetailScreen id={params.id} />

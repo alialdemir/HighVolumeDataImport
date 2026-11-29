@@ -13,13 +13,13 @@ public class ImportErrorTests
     public void Create_SetsAllDiagnosticFields()
     {
         var error = ImportError.Create(JobId, 42, ImportErrorType.Validation, "INVALID_EMAIL",
-            "  Email formatı geçersiz.  ", "raw,row");
+            "  Invalid email format.  ", "raw,row");
 
         error.ImportJobId.ShouldBe(JobId);
         error.RowNumber.ShouldBe(42);
         error.ErrorType.ShouldBe(ImportErrorType.Validation);
         error.ErrorCode.ShouldBe("INVALID_EMAIL");
-        error.ErrorMessage.ShouldBe("Email formatı geçersiz.");
+        error.ErrorMessage.ShouldBe("Invalid email format.");
         error.RawData.ShouldBe("raw,row");
         error.CreatedAt.ShouldBeGreaterThan(DateTimeOffset.MinValue);
     }

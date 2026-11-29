@@ -27,7 +27,7 @@ public sealed class ApiIntegrationTests : WebIntegrationTestBase
         using var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var id = Guid.Parse(payload.RootElement.GetProperty("importId").GetString()!);
         response.Headers.Location!.ToString().ShouldBe($"/api/imports/{id}");
-        payload.RootElement.GetProperty("message").GetString().ShouldBe("Import işlemi kuyruğa alındı.");
+        payload.RootElement.GetProperty("message").GetString().ShouldBe("Import job queued.");
 
         await using var db = CreateDb();
         var job = await db.ImportJobs.AsNoTracking().SingleAsync(j => j.Id == id);

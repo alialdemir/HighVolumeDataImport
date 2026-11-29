@@ -29,10 +29,10 @@ export default function Screen() {
 
   return (
     <SafeArea style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: 'CSV Yükle' }} />
+      <Stack.Screen options={{ title: 'CSV Upload' }} />
       <AdminShell
         title="CSV Upload"
-        subtitle="Mobil cihazdan CSV seçin"
+        subtitle="Choose a CSV from your device"
       >
         <UploadDropZone>
           <UploadScreen

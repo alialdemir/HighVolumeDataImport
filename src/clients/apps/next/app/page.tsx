@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <AdminShell
       title="Dashboard"
-      subtitle="Import işlemlerinin gerçek zamanlı özeti"
+      subtitle="Real-time summary of imports"
     >
       <DashboardScreen />
     </AdminShell>

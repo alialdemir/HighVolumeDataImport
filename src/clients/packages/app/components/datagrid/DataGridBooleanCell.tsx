@@ -21,7 +21,7 @@ interface DataGridBooleanCellProps {
 }
 
 export const DataGridBooleanCell = memo(
-  ({ value, trueText = 'Aktif', falseText = 'Pasif' }: DataGridBooleanCellProps) => {
+  ({ value, trueText = 'Active', falseText = 'Inactive' }: DataGridBooleanCellProps) => {
     const isTrue = toBooleanValue(value)
 
     return (

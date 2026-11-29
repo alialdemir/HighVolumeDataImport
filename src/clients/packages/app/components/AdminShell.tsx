@@ -28,9 +28,9 @@ import { Platform } from 'react-native'
 
 const NAV_ITEMS = [
   { label: 'Dashboard', route: '/', icon: LayoutDashboard },
-  { label: 'CSV Yükle', route: '/imports/upload', icon: FileUp },
-  { label: 'Import Geçmişi', route: '/imports', icon: History },
-  { label: 'Müşteriler', route: '/customers', icon: UsersRound },
+  { label: 'CSV Upload', route: '/imports/upload', icon: FileUp },
+  { label: 'Import History', route: '/imports', icon: History },
+  { label: 'Customers', route: '/customers', icon: UsersRound },
 ] as const
 
 function isRouteActive(route: string, pathname: string) {
@@ -87,7 +87,7 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
           size="$1"
           color="$color10"
         >
-          veri içe aktarma
+          data import
         </SizableText>
       </YStack>
     </XStack>
@@ -188,7 +188,7 @@ export function AdminShell({
             fontWeight="700"
             color="$color10"
           >
-            MENÜ
+            MENU
           </SizableText>
 
           {NAV_ITEMS.map((item) => (
@@ -223,7 +223,7 @@ export function AdminShell({
                 fontWeight="700"
                 color="$color10"
               >
-                Görünüm
+                Appearance
               </SizableText>
             </XStack>
             <SwitchThemeButton />
@@ -248,7 +248,7 @@ export function AdminShell({
               variant="outlined"
               borderWidth={1}
               borderColor="$borderColor"
-              aria-label="Menüyü aç"
+              aria-label="Open menu"
               icon={
                 <Menu
                   size={20}
@@ -318,7 +318,7 @@ export function AdminShell({
                 size="$3"
                 circular
                 chromeless
-                aria-label="Menüyü kapat"
+                aria-label="Close menu"
                 icon={
                   <X
                     size={18}
@@ -336,7 +336,7 @@ export function AdminShell({
               fontWeight="700"
               color="$color10"
             >
-              MENÜ
+              MENU
             </SizableText>
 
             {NAV_ITEMS.map((item) => (
@@ -374,7 +374,7 @@ export function AdminShell({
                   fontWeight="700"
                   color="$color10"
                 >
-                  Görünüm
+                  Appearance
                 </SizableText>
               </XStack>
               <SwitchThemeButton />

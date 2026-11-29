@@ -14,6 +14,6 @@ export async function downloadErrorReport(id: string, _api: ApiClient): Promise<
 
   await Sharing.shareAsync(file.uri, {
     mimeType: 'text/csv',
-    dialogTitle: `Hata raporu: ${id}`,
+    dialogTitle: `Error report: ${id}`,
   })
 }

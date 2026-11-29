@@ -7,9 +7,9 @@ export default function Screen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   return (
     <SafeArea style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: 'Hata Raporu' }} />
+      <Stack.Screen options={{ title: 'Error Report' }} />
       <AdminShell
-        title="Hata Raporu"
+        title="Error Report"
         subtitle={id}
       >
         <ErrorReportScreen id={id} />

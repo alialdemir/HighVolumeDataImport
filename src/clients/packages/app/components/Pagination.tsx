@@ -39,7 +39,7 @@ export function Pagination({
           disabled={page <= 1}
           onPress={() => onChange(page - 1)}
         >
-          Önceki
+          Previous
         </Button>
         <SizableText size="$2">
           {page} / {totalPages}
@@ -49,7 +49,7 @@ export function Pagination({
           disabled={page >= totalPages}
           onPress={() => onChange(page + 1)}
         >
-          Sonraki
+          Next
         </Button>
       </XStack>
     </XStack>

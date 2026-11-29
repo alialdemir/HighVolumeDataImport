@@ -15,7 +15,7 @@ export function DashboardScreen() {
   const statsQuery = useImportStats()
   const importsQuery = useImports({ page: 1, pageSize: 5 })
 
-  if (statsQuery.isPending) return <LoadingView label="İstatistikler alınıyor…" />
+  if (statsQuery.isPending) return <LoadingView label="Loading statistics…" />
   if (statsQuery.isError) {
     return (
       <ErrorView
@@ -37,12 +37,12 @@ export function DashboardScreen() {
         gap="$2"
         flexWrap="wrap"
       >
-        <Button onPress={() => router.push('/imports/upload')}>Yeni CSV yükle</Button>
+        <Button onPress={() => router.push('/imports/upload')}>Upload new CSV</Button>
         <Button
           variant="outlined"
           onPress={() => router.push('/imports')}
         >
-          Tüm işlemler
+          All imports
         </Button>
       </XStack>
 
@@ -52,24 +52,24 @@ export function DashboardScreen() {
       >
         <MetricCard
           compact={isMobile}
-          label="Toplam import"
+          label="Total imports"
           value={formatNumber(stats.totalImports)}
         />
         <MetricCard
           compact={isMobile}
-          label="Tamamlanan"
+          label="Completed"
           value={formatNumber(stats.completedImports)}
           color="$green10"
         />
         <MetricCard
           compact={isMobile}
-          label="Devam eden"
+          label="In progress"
           value={formatNumber(stats.activeImports)}
           color="$blue10"
         />
         <MetricCard
           compact={isMobile}
-          label="Başarısız"
+          label="Failed"
           value={formatNumber(stats.failedImports)}
           color="$red10"
         />
@@ -81,36 +81,36 @@ export function DashboardScreen() {
       >
         <MetricCard
           compact={isMobile}
-          label="Toplam kayıt"
+          label="Total records"
           value={formatNumber(stats.totalRecords)}
         />
         <MetricCard
           compact={isMobile}
-          label="İşlenen kayıt"
+          label="Processed records"
           value={formatNumber(stats.processedRecords)}
         />
         <MetricCard
           compact={isMobile}
-          label="Başarılı kayıt"
+          label="Successful records"
           value={formatNumber(stats.successfulRecords)}
           color="$green10"
         />
         <MetricCard
           compact={isMobile}
-          label="Hatalı kayıt"
+          label="Failed records"
           value={formatNumber(stats.failedRecords)}
           color="$red10"
         />
         <MetricCard
           compact={isMobile}
-          label="Duplicate kayıt"
+          label="Duplicate records"
           value={formatNumber(stats.duplicateRecords)}
           color="$orange10"
         />
       </XStack>
 
       <YStack gap="$3">
-        <H3 size="$5">Son import işlemleri</H3>
+        <H3 size="$5">Recent imports</H3>
         {importsQuery.isPending ? <LoadingView /> : null}
         {importsQuery.isError ? (
           <ErrorView
@@ -119,7 +119,7 @@ export function DashboardScreen() {
           />
         ) : null}
         {importsQuery.data?.items.length === 0 ? (
-          <Paragraph color="$color10">Henüz bir import işlemi yok.</Paragraph>
+          <Paragraph color="$color10">No imports yet.</Paragraph>
         ) : null}
         {importsQuery.data?.items.map((job) => (
           <Card
@@ -154,7 +154,7 @@ export function DashboardScreen() {
                 size="$2"
                 color="$color10"
               >
-                {formatNumber(job.successfulRecords)} / {formatNumber(job.totalRecords)} kayıt
+                {formatNumber(job.successfulRecords)} / {formatNumber(job.totalRecords)} records
               </SizableText>
             </XStack>
           </Card>

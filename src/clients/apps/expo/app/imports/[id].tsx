@@ -7,9 +7,9 @@ export default function Screen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   return (
     <SafeArea style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: 'Import Detayı' }} />
+      <Stack.Screen options={{ title: 'Import Details' }} />
       <AdminShell
-        title="Import Detayı"
+        title="Import Details"
         subtitle={id}
       >
         <ImportDetailScreen id={id} />

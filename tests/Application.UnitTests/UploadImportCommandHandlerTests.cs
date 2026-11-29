@@ -25,7 +25,7 @@ public class UploadImportCommandHandlerTests
         var result = await handler.Handle(new UploadImportCommand(content, "customers.csv", 3), CancellationToken.None);
 
         result.Status.ShouldBe(ImportStatus.Pending);
-        result.Message.ShouldBe("Import işlemi kuyruğa alındı.");
+        result.Message.ShouldBe("Import job queued.");
         result.ImportId.ShouldNotBe(Guid.Empty);
         storedJobs.ShouldContain(j => j.Id == result.ImportId && j.Status == ImportStatus.Pending);
         storedJobs.Single(j => j.Id == result.ImportId).HangfireJobId.ShouldBe("hangfire-1");

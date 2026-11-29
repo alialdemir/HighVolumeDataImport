@@ -71,13 +71,13 @@ public sealed class ImportProcessor : IImportProcessor
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
-                await RequeueAsync(job, "Worker iptal sinyali nedeniyle durduruldu.", CancellationToken.None);
+                await RequeueAsync(job, "Worker stopped because of a cancellation signal.", CancellationToken.None);
                 throw;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Import {ImportId} failed; requeueing from last committed batch", importJobId);
-                await RequeueAsync(job, $"İşlem hatası: {ex.Message}", CancellationToken.None);
+                await RequeueAsync(job, $"Processing error: {ex.Message}", CancellationToken.None);
                 throw;
             }
         }
@@ -137,7 +137,7 @@ public sealed class ImportProcessor : IImportProcessor
                 if (row.HasParseError)
                 {
                     errors.Add(ImportError.Create(job.Id, row.RowNumber, ImportErrorType.Parse,
-                        ValidationCodes.ParseError, "CSV satırı ayrıştırılamadı.", row.RawData));
+                        ValidationCodes.ParseError, "CSV row could not be parsed.", row.RawData));
                 }
 
                 var validationErrors = _rowValidator.Validate(row);
@@ -156,7 +156,7 @@ public sealed class ImportProcessor : IImportProcessor
                     {
                         errors.Add(ImportError.Create(job.Id, row.RowNumber, ImportErrorType.Duplicate,
                             ValidationCodes.DuplicateInFile,
-                            $"Aynı dosyada bu {duplicateField} değerine sahip bir kayıt zaten var.", row.RawData));
+                            $"A record with this {duplicateField} value already exists in the same file.", row.RawData));
                     }
                     else if (TryCreateCustomer(row, job.Id, out var customer))
                     {
@@ -165,7 +165,7 @@ public sealed class ImportProcessor : IImportProcessor
                     else
                     {
                         errors.Add(ImportError.Create(job.Id, row.RowNumber, ImportErrorType.Parse,
-                            ValidationCodes.ParseError, "Tarih alanları ayrıştırılamadı.", row.RawData));
+                            ValidationCodes.ParseError, "Date fields could not be parsed.", row.RawData));
                     }
                 }
 
@@ -229,7 +229,7 @@ public sealed class ImportProcessor : IImportProcessor
         {
             var duplicateError = ImportError.Create(job.Id, startRow, ImportErrorType.Duplicate,
                 ValidationCodes.DuplicateInDatabase,
-                $"Veritabanında aynı CustomerId, NationalId veya Email değerine sahip {duplicateCount} kayıt bulunduğu için atlandı.",
+                $"Skipped because {duplicateCount} records with the same CustomerId, NationalId, or Email already exist in the database.",
                 null);
             await _errorWriter.WriteAsync(job.Id, [duplicateError], cancellationToken);
         }

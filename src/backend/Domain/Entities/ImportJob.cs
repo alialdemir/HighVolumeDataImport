@@ -156,7 +156,7 @@ public sealed class ImportJob
             throw new InvalidImportStateException(Status, ImportStatus.Pending, nameof(RequeueAfterInterruption));
 
         Status = ImportStatus.Pending;
-        ErrorMessage = string.IsNullOrWhiteSpace(reason) ? "İşlem yeniden kuyruğa alındı." : reason;
+        ErrorMessage = string.IsNullOrWhiteSpace(reason) ? "Job was requeued." : reason;
         Touch();
     }
 
