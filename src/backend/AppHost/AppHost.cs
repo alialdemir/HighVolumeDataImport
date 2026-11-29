@@ -32,8 +32,11 @@ var migrations = builder.AddProject<Projects.HighVolumeDataImport_MigrationServi
     .WithReference(database)
     .WaitFor(database);
 
+// Physical devices cannot reach a loopback-only endpoint. Bind the API proxy
+// directly to all host interfaces so Expo Go can use the machine's LAN IP.
 builder.AddProject<Projects.Web>("web", launchProfileName: null)
-    .WithHttpEndpoint(name: "http", port: 64430)
+    .WithHttpEndpoint(name: "http", port: 64430, targetPort: 64430, isProxied: false)
+    .WithEndpoint("http", endpoint => endpoint.TargetHost = "0.0.0.0")
     .WithHttpHealthCheck("/health")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
     .WithEnvironment("DOTNET_ENVIRONMENT", "Development")
