@@ -10,6 +10,7 @@ import {
   XStack,
   YStack,
 } from '@my/ui'
+import { useIsMobile } from './datagrid'
 import {
   DatabaseZap,
   FileUp,
@@ -146,6 +147,7 @@ export function AdminShell({
   const router = useRouter()
   const pathname = usePathname() ?? ''
   const web = Platform.OS === 'web'
+  const isMobile = useIsMobile()
 
   return (
     <XStack
@@ -153,7 +155,7 @@ export function AdminShell({
       minHeight="100%"
       bg="$background"
     >
-      {web && (
+      {web && !isMobile && (
         <YStack
           width={248}
           flexShrink={0}
@@ -241,7 +243,7 @@ export function AdminShell({
           ) : null}
         </YStack>
 
-        {!web && (
+        {isMobile && (
           <YStack gap="$3">
             <XStack px="$4">
               <BrandMark compact />

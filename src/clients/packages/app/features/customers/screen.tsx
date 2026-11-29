@@ -1,93 +1,140 @@
 'use client'
 
-import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, Card, Input, Separator, SizableText, XStack, YStack } from '@my/ui'
-import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import { z } from 'zod'
+import { Card, Separator, SizableText, YStack } from '@my/ui'
+import { Eye } from '@tamagui/lucide-icons'
+import { useEffect, useState } from 'react'
+import type { Customer } from '../../api/types'
 import { useCustomer, useCustomers } from '../../api/hooks'
-import { Pagination } from '../../components/Pagination'
-import { ErrorView, LoadingView } from '../../components/StateViews'
+import { DataGrid, type DataGridColumn } from '../../components/datagrid'
+import { ErrorView } from '../../components/StateViews'
 import { formatDateTime, maskNationalId } from '../../lib/format'
 
 const PAGE_SIZE = 20
-
-const searchSchema = z.object({
-  search: z.string().max(200, 'Arama en fazla 200 karakter olabilir.'),
-})
-
-type SearchForm = z.infer<typeof searchSchema>
+const SEARCH_MAX_LENGTH = 200
+const SEARCH_DEBOUNCE_MS = 400
 
 export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string }) {
+  const [searchInput, setSearchInput] = useState(initialSearch)
   const [search, setSearch] = useState(initialSearch)
+  const [searchError, setSearchError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(PAGE_SIZE)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const query = useCustomers({ page, pageSize: PAGE_SIZE, search: search || undefined })
+  const query = useCustomers({ page, pageSize, search: search || undefined })
   const detail = useCustomer(selectedId ?? '', Boolean(selectedId))
-  const { control, handleSubmit, formState } = useForm<SearchForm>({
-    resolver: zodResolver(searchSchema),
-    defaultValues: { search: initialSearch },
-  })
+
+  useEffect(() => {
+    const term = searchInput.trim()
+
+    if (term.length > SEARCH_MAX_LENGTH) {
+      setSearchError(`Arama en fazla ${SEARCH_MAX_LENGTH} karakter olabilir.`)
+      return
+    }
+
+    setSearchError(null)
+    if (term === search) return
+
+    const timeout = setTimeout(() => {
+      setSearch(term)
+      setPage(1)
+      setSelectedId(null)
+    }, SEARCH_DEBOUNCE_MS)
+
+    return () => clearTimeout(timeout)
+  }, [searchInput, search])
+
+  const columns: DataGridColumn[] = [
+    {
+      key: 'fullName',
+      label: 'Ad Soyad',
+      width: 220,
+      render: (_value, row) => (
+        <SizableText
+          flex={1}
+          minW={0}
+          size="$3"
+          fontWeight="700"
+          color="$color12"
+          numberOfLines={1}
+        >
+          {row.firstName} {row.lastName}
+        </SizableText>
+      ),
+    },
+    {
+      key: 'customerId',
+      label: 'Customer ID',
+      width: 160,
+      type: 'copy',
+      copyLabel: 'Customer ID',
+    },
+    {
+      key: 'email',
+      label: 'E-posta',
+      width: 220,
+      type: 'copy',
+      copyLabel: 'E-posta',
+    },
+    {
+      key: 'phone',
+      label: 'Telefon',
+      width: 140,
+    },
+    {
+      key: 'nationalId',
+      label: 'T.C. Kimlik',
+      width: 150,
+      render: (_value, row) => (
+        <SizableText
+          flex={1}
+          minW={0}
+          size="$3"
+          color="$color11"
+          numberOfLines={1}
+        >
+          {maskNationalId(row.nationalId)}
+        </SizableText>
+      ),
+    },
+    {
+      key: 'birthDate',
+      label: 'Doğum tarihi',
+      width: 120,
+      type: 'date',
+    },
+    {
+      key: 'importedAt',
+      label: 'İçe aktarma',
+      width: 170,
+      render: (_value, row) => (
+        <SizableText
+          flex={1}
+          minW={0}
+          size="$2"
+          color="$color11"
+          numberOfLines={1}
+        >
+          {formatDateTime(row.importedAt)}
+        </SizableText>
+      ),
+    },
+    {
+      key: 'actions',
+      label: 'İşlemler',
+      width: 70,
+      type: 'actions',
+      actions: [
+        {
+          text: 'Detay',
+          icon: Eye,
+          onPress: (row) => setSelectedId(row.customerId),
+        },
+      ],
+    },
+  ]
 
   return (
     <YStack gap="$4">
-      <Card
-        borderWidth={1}
-        borderColor="$borderColor"
-        p="$4"
-      >
-        <XStack
-          gap="$3"
-          flexWrap="wrap"
-          items="flex-end"
-        >
-          <YStack
-            flex={1}
-            minWidth={220}
-            gap="$1"
-          >
-            <SizableText
-              size="$2"
-              color="$color10"
-            >
-              Ad, soyad, Customer ID veya e-posta
-            </SizableText>
-            <Controller
-              control={control}
-              name="search"
-              render={({ field }) => (
-                <Input
-                  placeholder="Örn. Ayşe veya CUST-1"
-                  value={field.value}
-                  onChangeText={field.onChange}
-                />
-              )}
-            />
-          </YStack>
-          <Button
-            bg="$blue10"
-            onPress={() =>
-              void handleSubmit((values) => {
-                setSearch(values.search.trim())
-                setPage(1)
-                setSelectedId(null)
-              })()
-            }
-          >
-            <SizableText color="#fff">Ara</SizableText>
-          </Button>
-        </XStack>
-        {formState.errors.search ? (
-          <SizableText
-            size="$2"
-            color="$red10"
-            pt="$2"
-          >
-            {formState.errors.search.message}
-          </SizableText>
-        ) : null}
-      </Card>
-
       {selectedId ? (
         <Card
           borderWidth={1}
@@ -95,22 +142,9 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
           p="$4"
           gap="$2"
         >
-          <XStack
-            items="center"
-            justify="space-between"
-            gap="$2"
-          >
-            <SizableText fontWeight="700">Müşteri detayı</SizableText>
-            <Button
-              size="$3"
-              variant="outlined"
-              onPress={() => setSelectedId(null)}
-            >
-              Kapat
-            </Button>
-          </XStack>
+          <SizableText fontWeight="700">Müşteri detayı</SizableText>
           <Separator />
-          {detail.isPending ? <LoadingView /> : null}
+          {detail.isPending ? <SizableText size="$2">Yükleniyor…</SizableText> : null}
           {detail.isError ? <ErrorView error={detail.error} /> : null}
           {detail.data ? (
             <YStack gap="$1">
@@ -130,71 +164,49 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
         </Card>
       ) : null}
 
-      {query.isPending ? <LoadingView /> : null}
+      {searchError ? (
+        <SizableText
+          size="$2"
+          color="$red10"
+        >
+          {searchError}
+        </SizableText>
+      ) : null}
+
       {query.isError ? (
         <ErrorView
           error={query.error}
           onRetry={() => void query.refetch()}
         />
       ) : null}
-      {query.data?.items.length === 0 ? (
-        <SizableText color="$color10">Aramaya uygun müşteri bulunamadı.</SizableText>
-      ) : null}
 
-      {query.data?.items.map((customer) => (
-        <Card
-          key={customer.id}
-          borderWidth={1}
-          borderColor="$borderColor"
-          p="$3"
-          cursor="pointer"
-          onPress={() => setSelectedId(customer.customerId)}
-        >
-          <XStack
-            items="center"
-            justify="space-between"
-            gap="$3"
-            flexWrap="wrap"
-          >
-            <YStack
-              flex={1}
-              minWidth={180}
-              gap="$1"
-            >
-              <SizableText fontWeight="600">
-                {customer.firstName} {customer.lastName}
-              </SizableText>
-              <SizableText
-                size="$2"
-                color="$color10"
-              >
-                {customer.customerId}
-              </SizableText>
-              <SizableText
-                size="$2"
-                color="$color10"
-              >
-                {customer.email}
-              </SizableText>
-            </YStack>
-            <SizableText
-              size="$2"
-              color="$color10"
-            >
-              {formatDateTime(customer.importedAt)}
-            </SizableText>
-          </XStack>
-        </Card>
-      ))}
-
-      {query.data ? (
-        <Pagination
-          page={query.data.page}
-          pageSize={query.data.pageSize}
-          totalCount={query.data.totalCount}
-          onChange={setPage}
-        />
-      ) : null}
+      <DataGrid
+        rows={query.data?.items ?? []}
+        columns={columns}
+        page={page}
+        pageSize={pageSize}
+        totalCount={query.data?.totalCount ?? 0}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => {
+          setPageSize(size)
+          setPage(1)
+        }}
+        search={searchInput}
+        onSearchChange={setSearchInput}
+        searchPlaceholder="Ad, soyad, Customer ID veya e-posta"
+        isLoading={query.isPending}
+        isFetching={query.isFetching}
+        onRefresh={() => void query.refetch()}
+        onRowPress={(row) => setSelectedId((row as Customer).customerId)}
+        getRowKey={(row) => (row as Customer).id}
+        title="Müşteriler"
+        description={
+          query.data
+            ? `${query.data.totalCount} müşteri listeleniyor. Satıra tıklayarak detayı görebilirsiniz.`
+            : undefined
+        }
+        emptyLabel="Aramaya uygun müşteri bulunamadı."
+      />
     </YStack>
   )
 }
