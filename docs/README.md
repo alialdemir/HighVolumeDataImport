@@ -32,9 +32,50 @@ Projects:
 | `tests/*`                      | Domain/application unit tests and real PostgreSQL/WebApplicationFactory tests. |
 | `benchmarks/*`                 | CSV generator and measured throughput/scaling harness.                         |
 
-All backend projects live under `src/backend/`; client applications will live under `src/clients/`.
+All backend projects live under `src/backend/` and client applications under `src/clients/`.
 
 The Hangfire **Server** is registered only in `src/backend/Worker/Program.cs`. The API registers a Hangfire **client** through `IBackgroundJobScheduler` and never consumes jobs.
+
+## Design decisions
+
+### Domain-driven design and process boundaries
+
+Business rules — import state transitions, customer masking and statistics deltas — live in the framework-independent [Domain](https://github.com/alialdemir/HighVolumeDataImport/tree/main/src/backend/Domain). Use cases and ports live in [Application](https://github.com/alialdemir/HighVolumeDataImport/tree/main/src/backend/Application); EF Core/Npgsql, CsvHelper, Hangfire and PostgreSQL COPY adapters live in [Infrastructure](https://github.com/alialdemir/HighVolumeDataImport/tree/main/src/backend/Infrastructure). [Web](https://github.com/alialdemir/HighVolumeDataImport/tree/main/src/backend/Web) is a thin HTTP API and [Worker](https://github.com/alialdemir/HighVolumeDataImport/tree/main/src/backend/Worker) is a separate executable hosting the Hangfire server. Domain tables and Hangfire storage share PostgreSQL, while uploaded CSVs stay in a volume mounted by both processes ([ADR-002](https://github.com/alialdemir/HighVolumeDataImport/blob/main/docs/decisions/ADR-002-Separate-Worker-Process.md)). This keeps rules independent of frameworks and lets the API and workers scale independently.
+
+### Dashboard statistics written during import
+
+The dashboard reads a single per-user row in `import_statistics` instead of aggregating `import_jobs` on every request. A fixed `local-user` id models the logged-in user until real authentication is added. [ImportStatisticsWriter](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Infrastructure/Data/ImportStatisticsWriter.cs) applies counter deltas on upload, on every 5,000-row batch commit, on completion, retry and cancellation; a `SemaphoreSlim` serializes the read-modify-write and the [migration](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Infrastructure/Data/Migrations/20261129111340_AddImportStatistics.cs) backfills existing data. See also the [entity](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Domain/Entities/ImportStatistics.cs), [processor](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Application/Imports/Services/ImportProcessor.cs) and [query](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Application/Imports/Queries/GetImportStats/GetImportStatsQuery.cs).
+
+### KVKK-safe customer fields stored at import time
+
+[Customer.Create](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Domain/Entities/Customer.cs) computes `DisplayNationalId`, `DisplayEmail` and `DisplayPhone` while CSV rows are imported and persists them with the record. The API returns those stored values ([mapping](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Application/Imports/ImportMappings.cs)) instead of masking on every request; raw values remain only for uniqueness and search. The [migration](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Infrastructure/Data/Migrations/20261129104848_AddCustomerDisplayColumns.cs) backfills existing rows.
+
+### Streaming CSV and bounded memory
+
+[ICsvReader](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Application/Common/Interfaces/ICsvReader.cs) and [CsvHelperReader](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Infrastructure/Csv/CsvHelperReader.cs) yield one row at a time via `IAsyncEnumerable`; [ImportProcessor](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Application/Imports/Services/ImportProcessor.cs) flushes 5,000-row batches through PostgreSQL binary `COPY` into a staging table and a set-based merge ([writer](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Infrastructure/Data/BulkImport/PostgresCustomerBulkImporter.cs)), so live memory is bounded by the batch size. Measured: 1M rows in 60.27 s at 16,591 records/s, with peak working set rising only from 151.2 to 154.3 MB (+2% for a 100× larger file); 1 → 8 workers raised throughput from 15,510 to 50,175 records/s (3.24×), with the shared database/WAL/connection pool as the bottleneck ([results](https://github.com/alialdemir/HighVolumeDataImport/blob/main/docs/performance.md)).
+
+Atomic `Pending → Processing` claims with a version token, unique keys for idempotent batches and errors, resume from the last committed batch, cancellation before each commit and RFC 7807 ProblemDetails keep concurrent imports consistent ([details](https://github.com/alialdemir/HighVolumeDataImport/blob/main/docs/concurrency-and-scaling.md)). The solution builds with 0 warnings and 125/125 tests pass.
+
+### Hangfire worker as a separate console app
+
+The API only enqueues jobs; the Hangfire server lives exclusively in a standalone console-hosted [worker](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Worker/Program.cs). Because the consumer is a small executable with its own health endpoints and graceful shutdown, it starts quickly and scales as extra Kubernetes pods without restarting or scaling the API. Pods coordinate through shared PostgreSQL Hangfire storage and the `imports` queue ([scheduler](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Infrastructure/Jobs/HangfireJobScheduler.cs), [job entry point](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Infrastructure/Jobs/ImportProcessingJob.cs)); `docker compose up --build --scale worker=4` demonstrates the same model locally ([Dockerfile](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Worker/Dockerfile)).
+
+### One Tamagui codebase for web, Android and iOS
+
+Shared screens and components in [packages/app](https://github.com/alialdemir/HighVolumeDataImport/tree/main/src/clients/packages/app) and [packages/ui](https://github.com/alialdemir/HighVolumeDataImport/tree/main/src/clients/packages/ui) are rendered by the Next.js [web app](https://github.com/alialdemir/HighVolumeDataImport/tree/main/src/clients/apps/next) and the Expo [iOS/Android app](https://github.com/alialdemir/HighVolumeDataImport/tree/main/src/clients/apps/expo) with a single [Tamagui config](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/clients/packages/config/src/tamagui.config.ts). Thin route layers call the same screens, while `.web` / `.native` files isolate platform-specific upload and file sharing. Dashboard, CSV upload, import history, import detail, error report and customers are implemented once for all three platforms.
+
+## Screenshots
+
+| Web | Mobile |
+| --- | --- |
+| [![Web: CSV upload](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/web/01-csv-upload.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/web/01-csv-upload.jpeg)<br>CSV upload | [![Mobile: CSV upload (Turkish)](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/mobile/01-csv-upload-turkish.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/mobile/01-csv-upload-turkish.jpeg)<br>CSV upload (Turkish) |
+| [![Web: dashboard summary](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/web/02-dashboard-summary.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/web/02-dashboard-summary.jpeg)<br>Dashboard summary | [![Mobile: dashboard summary](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/mobile/02-dashboard-summary.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/mobile/02-dashboard-summary.jpeg)<br>Dashboard summary |
+| [![Web: import history](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/web/03-import-history.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/web/03-import-history.jpeg)<br>Import history | [![Mobile: CSV upload (English)](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/mobile/03-csv-upload-english.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/mobile/03-csv-upload-english.jpeg)<br>CSV upload (English) |
+| [![Web: customers list](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/web/04-customers-list.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/web/04-customers-list.jpeg)<br>Customers list | [![Mobile: import history](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/mobile/04-import-history.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/mobile/04-import-history.jpeg)<br>Import history |
+| [![Web: customer details](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/web/05-customer-details.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/web/05-customer-details.jpeg)<br>Customer details | [![Mobile: customers list](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/mobile/05-customers-list.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/mobile/05-customers-list.jpeg)<br>Customers list |
+| [![Web: import details](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/web/06-import-details.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/web/06-import-details.jpeg)<br>Import details | [![Mobile: customer details](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/mobile/06-customer-details.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/mobile/06-customer-details.jpeg)<br>Customer details |
+| [![Web: error report](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/web/07-error-report.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/web/07-error-report.jpeg)<br>Error report | [![Mobile: import details](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/mobile/07-import-details.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/mobile/07-import-details.jpeg)<br>Import details |
+|  | [![Mobile: error report](https://raw.githubusercontent.com/alialdemir/HighVolumeDataImport/main/screenshot/mobile/08-error-report.jpeg)](https://github.com/alialdemir/HighVolumeDataImport/blob/main/screenshot/mobile/08-error-report.jpeg)<br>Error report |
 
 ## Prerequisites
 
@@ -174,6 +215,10 @@ dotnet run --project benchmarks/HighVolumeDataImport.Benchmarks -- \
 
 `--rows` is the row count **per worker scenario**; `--workers N` runs N independent imports concurrently. Measurements are written as JSON. See [docs/performance.md](docs/performance.md) for the recorded runs.
 
+## CI/CD and versioning
+
+[ci.yml](https://github.com/alialdemir/HighVolumeDataImport/blob/main/.github/workflows/ci.yml) detects changed projects and runs only the relevant quality gates: Gitleaks secret scanning, Release build, tests with coverage and `dotnet format` for .NET, plus Tamagui check, Biome lint, type checking, Vitest, Next production build and Expo web export for clients. A Trivy scan checks both images before they are pushed to `ghcr.io` as `highvolume-data-import-api` and `highvolume-data-import-worker`. Versions are semantic patch bumps from the highest `v*` tag (starting at `1.0.0`); pushes publish the git tag, `<version>` and `latest`. Migrations are applied by Aspire or manually, not by CI ([API Dockerfile](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Web/Dockerfile), [Worker Dockerfile](https://github.com/alialdemir/HighVolumeDataImport/blob/main/src/backend/Worker/Dockerfile)).
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
@@ -185,6 +230,7 @@ dotnet run --project benchmarks/HighVolumeDataImport.Benchmarks -- \
 - [Testing](docs/testing.md)
 - [API documentation](docs/api-documentation.md)
 - [Architecture decisions](docs/decisions/)
+- [Sample CSV files](https://github.com/alialdemir/HighVolumeDataImport/tree/main/docs/samples) — valid and error-scenario fixtures; see the [scenario table](https://github.com/alialdemir/HighVolumeDataImport/blob/main/docs/samples/README.md).
 
 ## Security notes
 
