@@ -69,7 +69,7 @@ export function ErrorReportScreen({ id }: { id: string }) {
           disabled={downloading}
           onPress={() => void download()}
         >
-          <SizableText color="$color0">{downloading ? 'Hazırlanıyor…' : 'CSV indir'}</SizableText>
+          <SizableText color="#fff">{downloading ? 'Hazırlanıyor…' : 'CSV indir'}</SizableText>
         </Button>
         <Button
           variant="outlined"

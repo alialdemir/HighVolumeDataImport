@@ -150,7 +150,7 @@ export function HistoryScreen() {
             bg="$blue10"
             onPress={() => void handleSubmit(apply)()}
           >
-            <SizableText color="$color0">Filtrele</SizableText>
+            <SizableText color="#fff">Filtrele</SizableText>
           </Button>
         </XStack>
 
@@ -171,9 +171,7 @@ export function HistoryScreen() {
                     bg={selected ? '$blue10' : '$color3'}
                     onPress={() => field.onChange(option.value ?? null)}
                   >
-                    <SizableText color={selected ? '$color0' : '$color12'}>
-                      {option.label}
-                    </SizableText>
+                    <SizableText color={selected ? '#fff' : '$color12'}>{option.label}</SizableText>
                   </Button>
                 )
               })}

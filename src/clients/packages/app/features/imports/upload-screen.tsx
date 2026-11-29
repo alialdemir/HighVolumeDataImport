@@ -132,7 +132,7 @@ export function UploadScreen({
           disabled={!file || Boolean(validationError) || upload.isPending}
           onPress={() => void submit()}
         >
-          <SizableText color="$color0">Import oluştur</SizableText>
+          <SizableText color="#fff">Import oluştur</SizableText>
         </Button>
       </Card>
     </YStack>

@@ -19,6 +19,7 @@ import { isActiveImportStatus } from '../../api/types'
 import { ErrorView, LoadingView } from '../../components/StateViews'
 import { StatusBadge } from '../../components/StatusBadge'
 import {
+  errorMessage,
   formatBytes,
   formatDateTime,
   formatDuration,
@@ -57,6 +58,8 @@ export function ImportDetailScreen({ id }: { id: string }) {
   const retry = useRetryImport()
   const cancel = useCancelImport()
   const [pendingAction, setPendingAction] = useState<'retry' | 'cancel' | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null)
 
   if (importQuery.isPending) return <LoadingView label="Import detayı alınıyor…" />
   if (importQuery.isError) {
@@ -74,12 +77,22 @@ export function ImportDetailScreen({ id }: { id: string }) {
   const action = pendingAction === 'retry' ? retry : cancel
   const actionLabel = pendingAction === 'retry' ? 'Yeniden dene' : 'İptal et'
 
+  const openAction = (next: 'retry' | 'cancel') => {
+    setActionError(null)
+    setActionSuccess(null)
+    setPendingAction(next)
+  }
+
   const confirm = async () => {
+    setActionError(null)
     try {
       await action.mutateAsync(id)
+      setActionSuccess(
+        pendingAction === 'retry' ? 'Yeniden deneme kuyruğa alındı.' : 'İptal talebi gönderildi.'
+      )
       setPendingAction(null)
-    } catch {
-      // Mutation error is displayed near the action buttons.
+    } catch (error) {
+      setActionError(errorMessage(error))
     }
   }
 
@@ -105,22 +118,29 @@ export function ImportDetailScreen({ id }: { id: string }) {
           <Button
             bg="$blue10"
             disabled={cancel.isPending}
-            onPress={() => setPendingAction('cancel')}
+            onPress={() => openAction('cancel')}
           >
-            <SizableText color="$color0">İşlemi iptal et</SizableText>
+            <SizableText color="#fff">İşlemi iptal et</SizableText>
           </Button>
         ) : (
           <Button
             bg="$blue10"
             disabled={retry.isPending}
-            onPress={() => setPendingAction('retry')}
+            onPress={() => openAction('retry')}
           >
-            <SizableText color="$color0">Yeniden dene</SizableText>
+            <SizableText color="#fff">Yeniden dene</SizableText>
           </Button>
         )}
       </XStack>
 
-      {action.isError ? <ErrorView error={action.error} /> : null}
+      {actionSuccess ? (
+        <SizableText
+          color="$green10"
+          size="$2"
+        >
+          {actionSuccess}
+        </SizableText>
+      ) : null}
 
       <Card
         borderWidth={1}
@@ -266,6 +286,14 @@ export function ImportDetailScreen({ id }: { id: string }) {
             <Dialog.Description>
               Bu işlem {id} numaralı import için gerçek backend API'sine gönderilecek.
             </Dialog.Description>
+            {actionError ? (
+              <SizableText
+                size="$2"
+                color="$red10"
+              >
+                {actionError}
+              </SizableText>
+            ) : null}
             <XStack
               gap="$2"
               justify="flex-end"
@@ -278,7 +306,9 @@ export function ImportDetailScreen({ id }: { id: string }) {
                 disabled={action.isPending}
                 onPress={() => void confirm()}
               >
-                <SizableText color="$color0">Onayla</SizableText>
+                <SizableText color="#fff">
+                  {action.isPending ? 'Gönderiliyor…' : 'Onayla'}
+                </SizableText>
               </Button>
             </XStack>
           </Dialog.Content>

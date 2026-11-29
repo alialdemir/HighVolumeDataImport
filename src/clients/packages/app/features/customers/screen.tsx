@@ -74,7 +74,7 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
               })()
             }
           >
-            <SizableText color="$color0">Ara</SizableText>
+            <SizableText color="#fff">Ara</SizableText>
           </Button>
         </XStack>
         {formState.errors.search ? (
