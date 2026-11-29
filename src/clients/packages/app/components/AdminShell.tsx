@@ -256,10 +256,8 @@ export function AdminShell({
             px="$4"
             pb="$2"
             items="center"
-            justify="space-between"
             gap="$3"
           >
-            <BrandMark compact />
             <Button
               size="$3"
               variant="outlined"
@@ -274,6 +272,7 @@ export function AdminShell({
               }
               onPress={() => setMenuOpen(true)}
             />
+            <BrandMark compact />
           </XStack>
         )}
 
