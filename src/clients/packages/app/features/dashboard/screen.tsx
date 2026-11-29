@@ -1,7 +1,7 @@
 'use client'
 
 import { Button, Card, H3, Paragraph, Separator, SizableText, XStack, YStack } from '@my/ui'
-import { useRouter } from 'solito/navigation'
+import { useAppRouter } from 'app/navigation/use-app-router'
 import { useImportStats, useImports } from '../../api/hooks'
 import { ErrorView, LoadingView } from '../../components/StateViews'
 import { MetricCard } from '../../components/MetricCard'
@@ -9,7 +9,7 @@ import { StatusBadge } from '../../components/StatusBadge'
 import { formatDateTime, formatNumber } from '../../lib/format'
 
 export function DashboardScreen() {
-  const router = useRouter()
+  const router = useAppRouter()
   const statsQuery = useImportStats()
   const importsQuery = useImports({ page: 1, pageSize: 5 })
 

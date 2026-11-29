@@ -13,7 +13,7 @@ import {
 } from '@my/ui'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useRouter } from 'solito/navigation'
+import { useAppRouter } from 'app/navigation/use-app-router'
 import { useCancelImport, useImport, useImportSummary, useRetryImport } from '../../api/hooks'
 import { isActiveImportStatus } from '../../api/types'
 import { ErrorView, LoadingView } from '../../components/StateViews'
@@ -52,7 +52,7 @@ function InfoRow({ label, value }: { label: string; value: ReactNode }) {
 }
 
 export function ImportDetailScreen({ id }: { id: string }) {
-  const router = useRouter()
+  const router = useAppRouter()
   const importQuery = useImport(id)
   const summaryQuery = useImportSummary(id)
   const retry = useRetryImport()

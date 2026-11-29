@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Button, Card, Input, SizableText, XStack, YStack } from '@my/ui'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { useRouter } from 'solito/navigation'
+import { useAppRouter } from 'app/navigation/use-app-router'
 import { z } from 'zod'
 import { useImports } from '../../api/hooks'
 import type { ImportListParams, ImportStatus } from '../../api/types'
@@ -47,7 +47,7 @@ const filterSchema = z
 type FilterForm = z.infer<typeof filterSchema>
 
 export function HistoryScreen() {
-  const router = useRouter()
+  const router = useAppRouter()
   const [params, setParams] = useState<ImportListParams>({ page: 1, pageSize: PAGE_SIZE })
   const query = useImports(params)
   const { control, handleSubmit, formState } = useForm<FilterForm>({

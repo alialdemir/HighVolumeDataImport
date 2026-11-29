@@ -21,7 +21,8 @@ import {
   UsersRound,
   X,
 } from '@tamagui/lucide-icons'
-import { usePathname, useRouter } from 'solito/navigation'
+import { useAppPathname } from 'app/navigation/use-app-pathname'
+import { useAppRouter } from 'app/navigation/use-app-router'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Platform } from 'react-native'
 
@@ -146,8 +147,8 @@ export function AdminShell({
   subtitle?: string
   children: ReactNode
 }) {
-  const router = useRouter()
-  const pathname = usePathname() ?? ''
+  const router = useAppRouter()
+  const pathname = useAppPathname()
   const web = Platform.OS === 'web'
   const isMobile = useIsMobile()
   const [menuOpen, setMenuOpen] = useState(false)

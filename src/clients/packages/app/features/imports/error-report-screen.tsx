@@ -2,7 +2,7 @@
 
 import { Button, Card, Separator, SizableText, XStack, YStack } from '@my/ui'
 import { useState } from 'react'
-import { useRouter } from 'solito/navigation'
+import { useAppRouter } from 'app/navigation/use-app-router'
 import { useImportErrors } from '../../api/hooks'
 import type { ApiClient } from '../../api/client'
 import { ImportErrorType } from '../../api/types'
@@ -32,7 +32,7 @@ function errorTypeLabel(type: ImportErrorType): string {
 }
 
 export function ErrorReportScreen({ id }: { id: string }) {
-  const router = useRouter()
+  const router = useAppRouter()
   const api: ApiClient = useApi()
   const [page, setPage] = useState(1)
   const [showRaw, setShowRaw] = useState(false)

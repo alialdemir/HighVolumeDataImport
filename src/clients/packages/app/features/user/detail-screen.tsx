@@ -2,10 +2,10 @@
 
 import { Button, Paragraph, YStack } from '@my/ui'
 import { ChevronLeft } from '@tamagui/lucide-icons'
-import { useRouter } from 'solito/navigation'
+import { useAppRouter } from 'app/navigation/use-app-router'
 
 export function UserDetailScreen({ id }: { id: string }) {
-  const router = useRouter()
+  const router = useAppRouter()
   if (!id) {
     return null
   }
