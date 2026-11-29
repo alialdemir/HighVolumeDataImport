@@ -1,80 +1,355 @@
-name: ci
+name: Build, Code Quality, Security Scan & Push to GHCR
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+    paths:
+      - "src/backend/**"
+      - "src/clients/**"
+      - "tests/**"
+      - "HighVolumeDataImport.sln"
+      - "global.json"
+      - "Directory.Build.props"
+      - "Directory.Packages.props"
+      - "Directory.Packages.net10.0.props"
+      - ".github/workflows/ci.yml"
   pull_request:
-
-permissions:
-  contents: read
+    branches:
+      - main
+    paths:
+      - "src/backend/**"
+      - "src/clients/**"
+      - "tests/**"
+      - "HighVolumeDataImport.sln"
+      - "global.json"
+      - "Directory.Build.props"
+      - "Directory.Packages.props"
+      - "Directory.Packages.net10.0.props"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+  packages: write
+  security-events: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_OWNER: ${{ github.repository_owner }}
+
 jobs:
-  build-and-test:
+  ##################################################################
+  # detect: Hangi projelerde değişiklik olduğunu tespit eder.
+  # Quality ve package job'ları sadece değişen projeleri çalıştırır.
+  ##################################################################
+  detect:
+    name: Detect changed projects
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.detect.outputs.backend }}
+      clients: ${{ steps.detect.outputs.clients }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - id: detect
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}")
+          else
+            BEFORE="${{ github.event.before }}"
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              CHANGED=$(git diff --name-only "$(git rev-list --max-parents=0 HEAD)" "${{ github.sha }}")
+            else
+              CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}")
+            fi
+          fi
+
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          BUILD_BACKEND=false
+          BUILD_CLIENTS=false
+
+          if echo "$CHANGED" | grep -Eq '^(src/backend/|tests/|HighVolumeDataImport\.sln$|global\.json$|Directory\..*\.props$)'; then
+            BUILD_BACKEND=true
+          fi
+          if echo "$CHANGED" | grep -q '^src/clients/'; then
+            BUILD_CLIENTS=true
+          fi
+
+          echo "backend=$BUILD_BACKEND" >> "$GITHUB_OUTPUT"
+          echo "clients=$BUILD_CLIENTS" >> "$GITHUB_OUTPUT"
+
+  ##################################################################
+  # secrets-scan: Tüm commit geçmişinde sızdırılmış secret taraması
+  ##################################################################
+  secrets-scan:
+    name: Secrets Scan (Gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  ##################################################################
+  # quality-backend: .NET backend için build, test, coverage ve format
+  ##################################################################
+  quality-backend:
+    name: Code Quality - Backend (.NET)
+    needs: detect
+    if: needs.detect.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
 
+      # Integration testler PostgreSQL için Testcontainers kullanır.
+      - name: Verify Docker is available
+        run: docker info
+
       - name: Cache NuGet packages
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Packages*.props', '**/*.csproj') }}
-          restore-keys: nuget-${{ runner.os }}-
+          key: ${{ runner.os }}-nuget-${{ hashFiles('HighVolumeDataImport.sln', 'global.json', 'Directory.Build.props', 'Directory.Packages.props', 'Directory.Packages.net10.0.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
 
       - name: Restore
         run: dotnet restore HighVolumeDataImport.sln
 
-      - name: Build
-        run: dotnet build HighVolumeDataImport.sln --no-restore --nologo -v minimal
+      - name: Build (Release)
+        run: dotnet build HighVolumeDataImport.sln --no-restore --configuration Release --nologo -v minimal
 
       - name: Unit and integration tests with coverage
         run: >-
           dotnet test HighVolumeDataImport.sln
           --no-build
+          --configuration Release
           --nologo
           -v minimal
           --collect:"XPlat Code Coverage"
           --results-directory artifacts/coverage
           --logger "trx;LogFileName=tests.trx"
 
+      - name: Format check
+        run: dotnet format HighVolumeDataImport.sln --verify-no-changes --no-restore --verbosity minimal
+
       - name: Upload test and coverage artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
+          name: backend-test-results
           path: artifacts/coverage
 
-  docker:
+  ##################################################################
+  # quality-clients: Next.js + Expo için lint, typecheck, test ve build
+  ##################################################################
+  quality-clients:
+    name: Code Quality - Clients (Next.js + Expo)
+    needs: detect
+    if: needs.detect.outputs.clients == 'true'
     runs-on: ubuntu-latest
-    needs: build-and-test
-    strategy:
-      matrix:
-        include:
-          - name: api
-            dockerfile: src/backend/Web/Dockerfile
-          - name: worker
-            dockerfile: src/backend/Worker/Dockerfile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build ${{ matrix.name }} image
-        uses: docker/build-push-action@v6
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
         with:
-          context: .
-          file: ${{ matrix.dockerfile }}
-          push: false
-          tags: highvolume-data-import-${{ matrix.name }}:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: src/clients/yarn.lock
+
+      - name: Enable Corepack
+        run: |
+          corepack enable
+          corepack prepare yarn@4.5.0 --activate
+          yarn --version
+
+      - name: Install dependencies
+        working-directory: src/clients
+        run: yarn install --immutable
+
+      - name: Check Tamagui compatibility
+        working-directory: src/clients
+        run: yarn check-tamagui
+
+      - name: Lint (Biome)
+        working-directory: src/clients
+        run: yarn lint
+
+      - name: Generate Next route types
+        working-directory: src/clients
+        run: yarn workspace next-app exec next typegen
+
+      - name: Type check
+        working-directory: src/clients
+        run: yarn typecheck
+
+      - name: Unit tests
+        working-directory: src/clients
+        run: yarn vitest run packages/app
+
+      - name: Build Next.js production bundle
+        working-directory: src/clients
+        run: yarn web:prod
+
+      - name: Export Expo web bundle
+        working-directory: src/clients
+        run: yarn workspace expo-app exec expo export -p web --output-dir ../../artifacts/expo-web
+
+      - name: Audit dependencies
+        working-directory: src/clients
+        continue-on-error: true
+        run: yarn npm audit --severity high
+
+  ##################################################################
+  # docker: Backend değiştiyse API + Worker imajlarını build, scan ve GHCR'ye push
+  ##################################################################
+  docker:
+    name: Docker Build, Scan & Push
+    needs: [detect, quality-backend, quality-clients]
+    if: >-
+      always() && !failure() && !cancelled() &&
+      needs.detect.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android \
+                      /usr/share/dotnet \
+                      /opt/ghc \
+                      /usr/local/.ghcup \
+                      /usr/share/swift \
+                      /usr/local/share/powershell \
+                      /usr/local/share/boost \
+                      /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute version
+        id: version
+        run: |
+          HIGHEST_VERSION=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' | sed 's/^v//' | sort -V | tail -1)
+          if [ -z "$HIGHEST_VERSION" ]; then
+            NEW_VERSION="1.0.0"
+          else
+            IFS='.' read -r MAJOR MINOR PATCH <<< "$HIGHEST_VERSION"
+            NEW_PATCH=$((PATCH + 1))
+            NEW_VERSION="$MAJOR.$MINOR.$NEW_PATCH"
+          fi
+          echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Create & push git tag
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: |
+          TAG="v${{ steps.version.outputs.new_version }}"
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists locally, skipping creation."
+          else
+            git tag "$TAG"
+          fi
+          if git ls-remote --tags origin "$TAG" | grep -q "refs/tags/$TAG$"; then
+            echo "Tag $TAG already exists on remote, skipping push."
+          else
+            git push origin "$TAG"
+          fi
+
+      ################################################################
+      # API IMAGE
+      ################################################################
+      - name: Build & Load API Image
+        run: |
+          docker buildx build \
+            --platform linux/amd64 \
+            -f src/backend/Web/Dockerfile \
+            -t ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/highvolume-data-import-api:${{ steps.version.outputs.new_version }} \
+            --load .
+
+      - name: Scan API Image
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/highvolume-data-import-api:${{ steps.version.outputs.new_version }}
+          severity: CRITICAL,HIGH
+          exit-code: 1
+
+      - name: Push API Image
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: |
+          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/highvolume-data-import-api"
+          docker tag "$IMAGE:${{ steps.version.outputs.new_version }}" "$IMAGE:latest"
+          docker push "$IMAGE:${{ steps.version.outputs.new_version }}"
+          docker push "$IMAGE:latest"
+
+      - name: Free space after API
+        run: |
+          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/highvolume-data-import-api"
+          docker image rm -f "$IMAGE:${{ steps.version.outputs.new_version }}" "$IMAGE:latest" || true
+          docker builder prune --force || true
+          df -h /
+
+      ################################################################
+      # WORKER IMAGE
+      ################################################################
+      - name: Build & Load Worker Image
+        run: |
+          docker buildx build \
+            --platform linux/amd64 \
+            -f src/backend/Worker/Dockerfile \
+            -t ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/highvolume-data-import-worker:${{ steps.version.outputs.new_version }} \
+            --load .
+
+      - name: Scan Worker Image
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/highvolume-data-import-worker:${{ steps.version.outputs.new_version }}
+          severity: CRITICAL,HIGH
+          exit-code: 1
+
+      - name: Push Worker Image
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: |
+          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/highvolume-data-import-worker"
+          docker tag "$IMAGE:${{ steps.version.outputs.new_version }}" "$IMAGE:latest"
+          docker push "$IMAGE:${{ steps.version.outputs.new_version }}"
+          docker push "$IMAGE:latest"
+
+      - name: Free space after Worker
+        run: |
+          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/highvolume-data-import-worker"
+          docker image rm -f "$IMAGE:${{ steps.version.outputs.new_version }}" "$IMAGE:latest" || true
+          docker builder prune --force || true
+          df -h /

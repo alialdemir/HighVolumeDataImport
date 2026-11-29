@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json;
+using Hangfire.Server;
 using HighVolumeDataImport.Domain.Entities;
 using HighVolumeDataImport.Domain.Enums;
 using HighVolumeDataImport.Infrastructure.Data;
-using Hangfire.Server;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;

@@ -1,7 +1,7 @@
-using HighVolumeDataImport.Application.Common.Interfaces;
-using HighVolumeDataImport.Infrastructure.Configuration;
 using Hangfire;
 using Hangfire.States;
+using HighVolumeDataImport.Application.Common.Interfaces;
+using HighVolumeDataImport.Infrastructure.Configuration;
 using Microsoft.Extensions.Options;
 
 namespace HighVolumeDataImport.Infrastructure.Jobs;

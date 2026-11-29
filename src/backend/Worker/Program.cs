@@ -1,8 +1,8 @@
+using Hangfire;
+using HighVolumeDataImport.Application.Imports.Services;
 using HighVolumeDataImport.Infrastructure.Configuration;
 using HighVolumeDataImport.Infrastructure.Data;
-using HighVolumeDataImport.Application.Imports.Services;
 using HighVolumeDataImport.Worker.HealthChecks;
-using Hangfire;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Serilog;
