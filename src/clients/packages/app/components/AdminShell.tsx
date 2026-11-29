@@ -1,15 +1,138 @@
 'use client'
 
-import { Button, H2, Paragraph, ScrollView, SwitchThemeButton, XStack, YStack } from '@my/ui'
-import { useRouter } from 'solito/navigation'
+import {
+  Button,
+  H2,
+  Paragraph,
+  ScrollView,
+  SizableText,
+  SwitchThemeButton,
+  XStack,
+  YStack,
+} from '@my/ui'
+import {
+  DatabaseZap,
+  FileUp,
+  History,
+  LayoutDashboard,
+  Sparkles,
+  UsersRound,
+} from '@tamagui/lucide-icons'
+import { usePathname, useRouter } from 'solito/navigation'
+import type { ReactNode } from 'react'
 import { Platform } from 'react-native'
 
 const NAV_ITEMS = [
-  { label: 'Dashboard', route: '/' },
-  { label: 'CSV Yükle', route: '/imports/upload' },
-  { label: 'Import Geçmişi', route: '/imports' },
-  { label: 'Müşteriler', route: '/customers' },
+  { label: 'Dashboard', route: '/', icon: LayoutDashboard },
+  { label: 'CSV Yükle', route: '/imports/upload', icon: FileUp },
+  { label: 'Import Geçmişi', route: '/imports', icon: History },
+  { label: 'Müşteriler', route: '/customers', icon: UsersRound },
 ] as const
+
+function isRouteActive(route: string, pathname: string) {
+  if (route === '/') return pathname === '/'
+  if (route === '/imports/upload') return pathname.startsWith('/imports/upload')
+  if (route === '/imports')
+    return (
+      pathname === route || (pathname.startsWith('/imports/') && pathname !== '/imports/upload')
+    )
+  return pathname === route || pathname.startsWith(`${route}/`)
+}
+
+function BrandMark({ compact = false }: { compact?: boolean }) {
+  return (
+    <XStack
+      items="center"
+      gap={compact ? '$2' : '$3'}
+    >
+      <YStack
+        width={compact ? 36 : 44}
+        height={compact ? 36 : 44}
+        bg="$green10"
+        borderRadius={compact ? 12 : 14}
+        items="center"
+        justify="center"
+        position="relative"
+      >
+        <DatabaseZap
+          size={compact ? 20 : 24}
+          color="#fff"
+        />
+        <YStack
+          position="absolute"
+          t={-3}
+          r={-3}
+          width={12}
+          height={12}
+          bg="$yellow10"
+          borderRadius={6}
+          borderWidth={2}
+          borderColor="$color1"
+        />
+      </YStack>
+      <YStack gap={0}>
+        <SizableText
+          size={compact ? '$5' : '$6'}
+          fontWeight="800"
+          color="$color12"
+        >
+          importly
+          <SizableText color="$green10">.</SizableText>
+        </SizableText>
+        <SizableText
+          size="$1"
+          color="$color10"
+        >
+          veri içe aktarma
+        </SizableText>
+      </YStack>
+    </XStack>
+  )
+}
+
+function NavButton({
+  item,
+  active,
+  onPress,
+}: {
+  item: (typeof NAV_ITEMS)[number]
+  active: boolean
+  onPress: () => void
+}) {
+  const Icon = item.icon
+
+  return (
+    <Button
+      width="100%"
+      justify="flex-start"
+      bg={active ? '$green10' : 'transparent'}
+      borderWidth={0}
+      borderRadius="$4"
+      hoverStyle={{ bg: active ? '$green10' : '$color2' }}
+      pressStyle={{ bg: active ? '$green10' : '$color3' }}
+      onPress={onPress}
+    >
+      <XStack
+        flex={1}
+        items="center"
+        gap="$3"
+      >
+        <Icon
+          size={18}
+          color={active ? '#fff' : '$color10'}
+        />
+        <SizableText
+          flex={1}
+          text="left"
+          color={active ? '#fff' : '$color12'}
+          fontWeight="700"
+        >
+          {item.label}
+        </SizableText>
+      </XStack>
+    </Button>
+  )
+}
 
 export function AdminShell({
   title,
@@ -18,9 +141,10 @@ export function AdminShell({
 }: {
   title: string
   subtitle?: string
-  children: React.ReactNode
+  children: ReactNode
 }) {
   const router = useRouter()
+  const pathname = usePathname() ?? ''
   const web = Platform.OS === 'web'
 
   return (
@@ -31,30 +155,68 @@ export function AdminShell({
     >
       {web && (
         <YStack
-          width={232}
-          p="$5"
+          width={248}
+          flexShrink={0}
+          p="$4"
           gap="$2"
           borderRightWidth={1}
           borderColor="$borderColor"
           bg="$color1"
         >
-          <H2
-            size="$6"
-            pb="$4"
+          <YStack
+            px="$2"
+            pb="$6"
           >
-            Veri İçe Aktarma
-          </H2>
+            <BrandMark />
+          </YStack>
+
+          <SizableText
+            px="$3"
+            pb="$2"
+            size="$1"
+            fontWeight="700"
+            color="$color10"
+          >
+            MENÜ
+          </SizableText>
+
           {NAV_ITEMS.map((item) => (
-            <Button
+            <NavButton
               key={item.route}
+              item={item}
+              active={isRouteActive(item.route, pathname)}
               onPress={() => router.push(item.route)}
-              justify="flex-start"
-            >
-              {item.label}
-            </Button>
+            />
           ))}
+
           <YStack flex={1} />
-          <SwitchThemeButton />
+
+          <YStack
+            gap="$2"
+            p="$3"
+            bg="$color2"
+            borderWidth={1}
+            borderColor="$borderColor"
+            borderRadius="$4"
+          >
+            <XStack
+              items="center"
+              gap="$2"
+            >
+              <Sparkles
+                size={16}
+                color="$green10"
+              />
+              <SizableText
+                size="$2"
+                fontWeight="700"
+                color="$color10"
+              >
+                Görünüm
+              </SizableText>
+            </XStack>
+            <SwitchThemeButton />
+          </YStack>
         </YStack>
       )}
 
@@ -80,24 +242,50 @@ export function AdminShell({
         </YStack>
 
         {!web && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            px="$4"
-            pb="$2"
-          >
-            <XStack gap="$2">
-              {NAV_ITEMS.map((item) => (
-                <Button
-                  key={item.route}
-                  size="$3"
-                  onPress={() => router.push(item.route)}
-                >
-                  {item.label}
-                </Button>
-              ))}
+          <YStack gap="$3">
+            <XStack px="$4">
+              <BrandMark compact />
             </XStack>
-          </ScrollView>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              px="$4"
+              pb="$2"
+            >
+              <XStack gap="$2">
+                {NAV_ITEMS.map((item) => (
+                  <Button
+                    key={item.route}
+                    size="$3"
+                    bg={isRouteActive(item.route, pathname) ? '$green10' : '$color2'}
+                    borderWidth={0}
+                    onPress={() => router.push(item.route)}
+                  >
+                    <XStack
+                      items="center"
+                      gap="$2"
+                    >
+                      {(() => {
+                        const Icon = item.icon
+                        return (
+                          <Icon
+                            size={16}
+                            color={isRouteActive(item.route, pathname) ? '#fff' : '$color10'}
+                          />
+                        )
+                      })()}
+                      <SizableText
+                        color={isRouteActive(item.route, pathname) ? '#fff' : '$color12'}
+                        fontWeight="700"
+                      >
+                        {item.label}
+                      </SizableText>
+                    </XStack>
+                  </Button>
+                ))}
+              </XStack>
+            </ScrollView>
+          </YStack>
         )}
 
         <ScrollView
