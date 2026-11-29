@@ -26,7 +26,7 @@ export function UserDetailScreen({ id }: { id: string }) {
         icon={ChevronLeft}
         onPress={() => router.back()}
       >
-        Go Home
+        Dashboard
       </Button>
     </YStack>
   )

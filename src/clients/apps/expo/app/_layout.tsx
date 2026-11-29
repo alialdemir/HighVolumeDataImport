@@ -6,8 +6,8 @@ import { SplashScreen, Stack } from 'expo-router'
 import { Provider } from 'app/provider'
 
 export const unstable_settings = {
-  // Ensure that reloading on `/user` keeps a back button present.
-  initialRouteName: 'Home',
+  // Keep the dashboard underneath detail routes when a deep link is reloaded.
+  initialRouteName: 'index',
 }
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
