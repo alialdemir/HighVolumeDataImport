@@ -40,11 +40,11 @@ Queues: `imports` (bulk CSV jobs) and `default`, both configurable. Worker setti
 100,000 rows **per worker**, batch size 5,000, one shared PostgreSQL 16 container in Docker Desktop (3.83 GB RAM):
 
 | Workers | Total rows | Total time | Aggregate records/sec | Speedup | Efficiency |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 100,000 | 6.45 s | 15,510 | 1.00× | 100% |
-| 2 | 200,000 | 7.34 s | 27,250 | 1.76× | 87.8% |
-| 4 | 400,000 | 9.30 s | 43,030 | 2.78× | 69.4% |
-| 8 | 800,000 | 15.94 s | 50,175 | 3.24× | 40.4% |
+| ------: | ---------: | ---------: | --------------------: | ------: | ---------: |
+|       1 |    100,000 |     6.45 s |                15,510 |   1.00× |       100% |
+|       2 |    200,000 |     7.34 s |                27,250 |   1.76× |      87.8% |
+|       4 |    400,000 |     9.30 s |                43,030 |   2.78× |      69.4% |
+|       8 |    800,000 |    15.94 s |                50,175 |   3.24× |      40.4% |
 
 Scaling is sublinear: the shared database/Disk/WAL and connection pool become the bottleneck. Per-worker times stayed within ~0.4 s of each other at 8 workers. Raw JSON: `artifacts/benchmarks/results-100k-w{1,2,4,8}.json`.
 
@@ -62,19 +62,19 @@ Tables: `import_jobs` (aggregate root + counters + version token), `import_batch
 
 ## 9. Unit test results
 
-| Project | Passed | Failed |
-| --- | ---: | ---: |
-| Domain.UnitTests | 46 | 0 |
-| Application.UnitTests | 51 | 0 |
+| Project               | Passed | Failed |
+| --------------------- | -----: | -----: |
+| Domain.UnitTests      |     46 |      0 |
+| Application.UnitTests |     51 |      0 |
 
 **97 unit tests passed.** `dotnet build HighVolumeDataImport.sln` → 0 warnings, 0 errors.
 
 ## 10. Integration test results
 
-| Project | Passed | Failed |
-| --- | ---: | ---: |
-| Infrastructure.IntegrationTests (real PostgreSQL/Testcontainers/Respawn) | 15 | 0 |
-| Web.IntegrationTests (WebApplicationFactory + Testcontainers, API↔Worker end-to-end) | 13 | 0 |
+| Project                                                                              | Passed | Failed |
+| ------------------------------------------------------------------------------------ | -----: | -----: |
+| Infrastructure.IntegrationTests (real PostgreSQL/Testcontainers/Respawn)             |     15 |      0 |
+| Web.IntegrationTests (WebApplicationFactory + Testcontainers, API↔Worker end-to-end) |     13 |      0 |
 
 The three additional Web tests cover the real-PostgreSQL `/api/imports/stats` aggregates, import `search`/`status`/`from`/`to` filters, and customer `search`. **28 integration tests passed. Total: 125/125 passed, 0 failed, 0 skipped.**
 
@@ -82,26 +82,26 @@ The three additional Web tests cover the real-PostgreSQL `/api/imports/stats` ag
 
 The coverage snapshot below was captured before the aggregate-stats/list-filter and management-frontend additions; it was not re-measured in this pass.
 
-| Package | Line | Branch |
-| --- | ---: | ---: |
-| Application | 88.75% | 83.70% |
-| Domain | 92.14% | 66.88% |
-| Infrastructure | 89.27% | 56.52% |
-| ServiceDefaults | 77.78% | 25.00% |
-| Web | 32.65% | 13.49% |
-| Worker | 94.92% | 50.00% |
-| **Total** | **78.04%** | **47.77%** |
+| Package         |       Line |     Branch |
+| --------------- | ---------: | ---------: |
+| Application     |     88.75% |     83.70% |
+| Domain          |     92.14% |     66.88% |
+| Infrastructure  |     89.27% |     56.52% |
+| ServiceDefaults |     77.78% |     25.00% |
+| Web             |     32.65% |     13.49% |
+| Worker          |     94.92% |     50.00% |
+| **Total**       | **78.04%** | **47.77%** |
 
 The ≥80% business-rule target is met by Domain (92.14%) and Application (88.75%).
 
 ## 12. Row-count performance (measured, 1 worker, batch 5,000)
 
-| Rows | Time | Records/sec | Peak working set | Inserted | Failed | Duplicates |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10,000 | 1.03 s | 9,738 | 151.2 MB | 10,000 | 0 | 0 |
-| 100,000 | 6.45 s | 15,510 | 151.1 MB | 100,000 | 0 | 0 |
-| 500,000 | 29.41 s | 17,000 | 154.0 MB | 500,000 | 0 | 0 |
-| 1,000,000 | 60.27 s | 16,591 | 154.3 MB | 1,000,000 | 0 | 0 |
+|      Rows |    Time | Records/sec | Peak working set |  Inserted | Failed | Duplicates |
+| --------: | ------: | ----------: | ---------------: | --------: | -----: | ---------: |
+|    10,000 |  1.03 s |       9,738 |         151.2 MB |    10,000 |      0 |          0 |
+|   100,000 |  6.45 s |      15,510 |         151.1 MB |   100,000 |      0 |          0 |
+|   500,000 | 29.41 s |      17,000 |         154.0 MB |   500,000 |      0 |          0 |
+| 1,000,000 | 60.27 s |      16,591 |         154.3 MB | 1,000,000 |      0 |          0 |
 
 ## 13. Memory usage and processing time
 
@@ -165,15 +165,15 @@ Remote: `https://github.com/alialdemir/HighVolumeDataImport.git` (private).
 
 ## 19. Self-assessment (88/100)
 
-| Criterion | Score | Rationale |
-| --- | ---: | --- |
-| A. Code quality / Clean Code (20) | 18 | 0 build warnings, no TODO/NotImplemented, consistent style, clear ports; a few long orchestration methods remain. |
-| B. Architecture / SOLID (20) | 18 | Clean Architecture and DIP respected, CQRS, verified API/Worker and Client/Server separation; Domain still references `MediatR.Contracts` (template legacy) and Worker uses the Web SDK for health endpoints. |
-| C. SQL / DB optimization (15) | 13 | COPY + staging + set-based merge, correct constraints/indexes, real migrations; no `EXPLAIN ANALYZE` or PostgreSQL-side timing captured. |
-| D. Concurrency / consistency (15) | 13 | Atomic claim, version token, unique constraints, idempotent batches, cancellation checks; no dedicated automated graceful-shutdown-in-flight test. |
-| E. Performance / scalability (10) | 9 | Real 1M-row and 1/2/4/8-worker benchmarks; CPU and per-batch latency not measured, constrained local hardware. |
-| F. Error handling / security (10) | 8 | ProblemDetails, validation, escaping, optional API key, env secrets; no full authentication/authorization model or container filesystem hardening. |
-| G. Test quality (10) | 9 | 122/122 passing, real PostgreSQL, concurrency and end-to-end coverage; Web direct line coverage 32.65% (exercised via HTTP tests instead). |
+| Criterion                         | Score | Rationale                                                                                                                                                                                                     |
+| --------------------------------- | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Code quality / Clean Code (20) |    18 | 0 build warnings, no TODO/NotImplemented, consistent style, clear ports; a few long orchestration methods remain.                                                                                             |
+| B. Architecture / SOLID (20)      |    18 | Clean Architecture and DIP respected, CQRS, verified API/Worker and Client/Server separation; Domain still references `MediatR.Contracts` (template legacy) and Worker uses the Web SDK for health endpoints. |
+| C. SQL / DB optimization (15)     |    13 | COPY + staging + set-based merge, correct constraints/indexes, real migrations; no `EXPLAIN ANALYZE` or PostgreSQL-side timing captured.                                                                      |
+| D. Concurrency / consistency (15) |    13 | Atomic claim, version token, unique constraints, idempotent batches, cancellation checks; no dedicated automated graceful-shutdown-in-flight test.                                                            |
+| E. Performance / scalability (10) |     9 | Real 1M-row and 1/2/4/8-worker benchmarks; CPU and per-batch latency not measured, constrained local hardware.                                                                                                |
+| F. Error handling / security (10) |     8 | ProblemDetails, validation, escaping, optional API key, env secrets; no full authentication/authorization model or container filesystem hardening.                                                            |
+| G. Test quality (10)              |     9 | 122/122 passing, real PostgreSQL, concurrency and end-to-end coverage; Web direct line coverage 32.65% (exercised via HTTP tests instead).                                                                    |
 
 ## 20. Gaps and possible improvements
 
@@ -189,20 +189,20 @@ Remote: `https://github.com/alialdemir/HighVolumeDataImport.git` (private).
 
 Both client apps now expose the same six management screens through shared code in `src/clients/packages/app`:
 
-| Screen | Next.js route | Expo route |
-| --- | --- | --- |
-| Dashboard | `/` | `/` |
-| CSV upload | `/imports/upload` | `/imports/upload` |
-| Import history | `/imports` | `/imports` |
-| Import detail | `/imports/[id]` | `/imports/[id]` |
-| Error report | `/imports/[id]/errors` | `/imports/[id]/errors` |
-| Customers | `/customers` | `/customers` |
+| Screen         | Next.js route          | Expo route             |
+| -------------- | ---------------------- | ---------------------- |
+| Dashboard      | `/`                    | `/`                    |
+| CSV upload     | `/imports/upload`      | `/imports/upload`      |
+| Import history | `/imports`             | `/imports`             |
+| Import detail  | `/imports/[id]`        | `/imports/[id]`        |
+| Error report   | `/imports/[id]/errors` | `/imports/[id]/errors` |
+| Customers      | `/customers`           | `/customers`           |
 
 Implementation details:
 
 - UI is Tamagui (`@my/ui`) throughout; navigation uses the existing Solito/Expo Router/Next App Router setup. No Tailwind/NativeWind was added.
 - A centralized `ApiClient` and TanStack Query hooks consume the real backend: aggregate stats, filtered import list, import detail/summary/errors, CSV error export, multipart upload (`file`), retry, cancel, customer list and customer detail. No mock data or invented counters are used.
-- API URLs come from `NEXT_PUBLIC_API_URL` / `EXPO_PUBLIC_API_URL` with the standalone Web default `http://localhost:5145`; optional `NEXT_PUBLIC_API_KEY` / `EXPO_PUBLIC_API_KEY` are sent as `X-Api-Key`. Example files are committed for both apps.
+- API URLs come from `NEXT_PUBLIC_API_URL` / `EXPO_PUBLIC_API_URL` with the standalone Web default `http://localhost:64430`; optional `NEXT_PUBLIC_API_KEY` / `EXPO_PUBLIC_API_KEY` are sent as `X-Api-Key`. Example files are committed for both apps.
 - Uploads are validated client-side (`.csv`, non-empty, 512 MiB limit) and then posted as `FormData`. Web uses a file input plus drag/drop; native uses `expo-document-picker`.
 - Error CSV export uses a browser object URL on web and `expo-file-system` + `expo-sharing` on native. Personal data is masked in the customer list and raw error rows are hidden behind an explicit toggle.
 - Loading, success, empty and error states are implemented on every data screen; active imports poll every two seconds. Dark/light mode uses the existing Tamagui theme switch.

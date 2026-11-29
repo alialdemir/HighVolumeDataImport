@@ -17,20 +17,20 @@ Client ──POST /api/imports──▶ API ──enqueue ImportId──▶ Post
 
 Projects:
 
-| Project | Responsibility |
-| --- | --- |
-| `src/backend/Domain` | Entities, enums, state machine, validation-independent business rules. |
-| `src/backend/Application` | CQRS commands/queries, streaming processor, port interfaces. |
-| `src/backend/Infrastructure` | EF Core, PostgreSQL COPY writer, CSV/file adapters, Hangfire client. |
-| `src/backend/Web` | HTTP API, ProblemDetails, OpenAPI/Scalar, optional API key. |
-| `src/backend/Worker` | Executable Hangfire Server, queues, concurrency, health endpoints. |
-| `src/backend/MigrationService` | One-shot EF Core migration runner used by Aspire before Web/Worker start. |
-| `src/backend/AppHost` | Aspire orchestrator for PostgreSQL, migrations, Web, and Worker. |
-| `src/backend/ServiceDefaults` | OpenTelemetry and health/resilience defaults. |
-| `src/backend/Shared` | Shared constant names. |
-| `src/clients` | Reserved for future client applications (currently empty). |
-| `tests/*` | Domain/application unit tests and real PostgreSQL/WebApplicationFactory tests. |
-| `benchmarks/*` | CSV generator and measured throughput/scaling harness. |
+| Project                        | Responsibility                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| `src/backend/Domain`           | Entities, enums, state machine, validation-independent business rules.         |
+| `src/backend/Application`      | CQRS commands/queries, streaming processor, port interfaces.                   |
+| `src/backend/Infrastructure`   | EF Core, PostgreSQL COPY writer, CSV/file adapters, Hangfire client.           |
+| `src/backend/Web`              | HTTP API, ProblemDetails, OpenAPI/Scalar, optional API key.                    |
+| `src/backend/Worker`           | Executable Hangfire Server, queues, concurrency, health endpoints.             |
+| `src/backend/MigrationService` | One-shot EF Core migration runner used by Aspire before Web/Worker start.      |
+| `src/backend/AppHost`          | Aspire orchestrator for PostgreSQL, migrations, Web, and Worker.               |
+| `src/backend/ServiceDefaults`  | OpenTelemetry and health/resilience defaults.                                  |
+| `src/backend/Shared`           | Shared constant names.                                                         |
+| `src/clients`                  | Reserved for future client applications (currently empty).                     |
+| `tests/*`                      | Domain/application unit tests and real PostgreSQL/WebApplicationFactory tests. |
+| `benchmarks/*`                 | CSV generator and measured throughput/scaling harness.                         |
 
 All backend projects live under `src/backend/`; client applications will live under `src/clients/`.
 
@@ -104,20 +104,20 @@ Set `API_KEY` in the environment to require `X-Api-Key` on `/api/*` routes. Heal
 
 ## API
 
-| Method | Route | Purpose |
-| --- | --- | --- |
-| `POST` | `/api/imports` | Multipart CSV upload; returns `202 Accepted` with `importId`. |
-| `GET` | `/api/imports?page=1&pageSize=50&status=1` | List imports. |
-| `GET` | `/api/imports/{id}` | Import details. |
-| `GET` | `/api/imports/{id}/summary` | Counters, duration, records/sec, progress. |
-| `GET` | `/api/imports/{id}/errors?page=1&pageSize=50` | Paginated row errors. |
-| `GET` | `/api/imports/{id}/errors/export` | Streaming CSV error report. |
-| `POST` | `/api/imports/{id}/retry` | Requeue a failed/cancelled/partial import. |
-| `POST` | `/api/imports/{id}/cancel` | Release the job and stop before the next batch commit. |
-| `GET` | `/api/customers?page=1&pageSize=50` | Imported customers. |
-| `GET` | `/api/customers/{customerId}` | Customer by business key. |
-| `GET` | `/health`, `/health/ready` | API liveness/readiness. |
-| `GET` | `http://worker:8081/health`, `/health/ready` | Worker liveness/readiness. |
+| Method | Route                                         | Purpose                                                       |
+| ------ | --------------------------------------------- | ------------------------------------------------------------- |
+| `POST` | `/api/imports`                                | Multipart CSV upload; returns `202 Accepted` with `importId`. |
+| `GET`  | `/api/imports?page=1&pageSize=50&status=1`    | List imports.                                                 |
+| `GET`  | `/api/imports/{id}`                           | Import details.                                               |
+| `GET`  | `/api/imports/{id}/summary`                   | Counters, duration, records/sec, progress.                    |
+| `GET`  | `/api/imports/{id}/errors?page=1&pageSize=50` | Paginated row errors.                                         |
+| `GET`  | `/api/imports/{id}/errors/export`             | Streaming CSV error report.                                   |
+| `POST` | `/api/imports/{id}/retry`                     | Requeue a failed/cancelled/partial import.                    |
+| `POST` | `/api/imports/{id}/cancel`                    | Release the job and stop before the next batch commit.        |
+| `GET`  | `/api/customers?page=1&pageSize=50`           | Imported customers.                                           |
+| `GET`  | `/api/customers/{customerId}`                 | Customer by business key.                                     |
+| `GET`  | `/health`, `/health/ready`                    | API liveness/readiness.                                       |
+| `GET`  | `http://worker:8081/health`, `/health/ready`  | Worker liveness/readiness.                                    |
 
 Example upload:
 
@@ -135,21 +135,21 @@ Detailed endpoint contracts are in [docs/api-documentation.md](docs/api-document
 
 ## Configuration
 
-| Setting | Default | Notes |
-| --- | --- | --- |
-| `ConnectionStrings:HighVolumeDataImportDb` | Docker host | Shared by API and Worker; also holds Hangfire schema. |
-| `ImportStorage:BasePath` | `uploads` | Shared, persistent volume visible to both processes. |
-| `ImportProcessing:BatchSize` | `5000` | Rows per COPY/merge transaction. |
-| `ImportProcessing:MaxConcurrentImports` | `4` | In-process import concurrency cap. |
-| `ImportProcessing:MaxFileSizeBytes` | `536870912` | Upload limit (512 MiB). |
-| `Hangfire:QueueName` | `imports` | Queue used for enqueue and reconciliation. |
-| `Hangfire:Queues` | `imports`, `default` | Queues consumed by the Worker. |
-| `Hangfire:WorkerCount` | `4` | Hangfire worker threads per process. |
-| `Hangfire:PollingIntervalSeconds` | `5` | Queue poll interval. |
-| `Hangfire:InvisibilityTimeoutMinutes` | `30` | Timeout before an interrupted job is requeued. |
-| `Worker:HealthUrls` | unset (launch profile uses `http://localhost:8081`) | Optional override for the separate worker health listener; Aspire injects `ASPNETCORE_URLS` instead. |
-| `Worker:ShutdownTimeoutSeconds` | `30` | Grace period for in-flight batches. |
-| `Security:ApiKey` | unset | When set, API requests require `X-Api-Key`. |
+| Setting                                    | Default                                             | Notes                                                                                                |
+| ------------------------------------------ | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `ConnectionStrings:HighVolumeDataImportDb` | Docker host                                         | Shared by API and Worker; also holds Hangfire schema.                                                |
+| `ImportStorage:BasePath`                   | `uploads`                                           | Shared, persistent volume visible to both processes.                                                 |
+| `ImportProcessing:BatchSize`               | `5000`                                              | Rows per COPY/merge transaction.                                                                     |
+| `ImportProcessing:MaxConcurrentImports`    | `4`                                                 | In-process import concurrency cap.                                                                   |
+| `ImportProcessing:MaxFileSizeBytes`        | `536870912`                                         | Upload limit (512 MiB).                                                                              |
+| `Hangfire:QueueName`                       | `imports`                                           | Queue used for enqueue and reconciliation.                                                           |
+| `Hangfire:Queues`                          | `imports`, `default`                                | Queues consumed by the Worker.                                                                       |
+| `Hangfire:WorkerCount`                     | `4`                                                 | Hangfire worker threads per process.                                                                 |
+| `Hangfire:PollingIntervalSeconds`          | `5`                                                 | Queue poll interval.                                                                                 |
+| `Hangfire:InvisibilityTimeoutMinutes`      | `30`                                                | Timeout before an interrupted job is requeued.                                                       |
+| `Worker:HealthUrls`                        | unset (launch profile uses `http://localhost:8081`) | Optional override for the separate worker health listener; Aspire injects `ASPNETCORE_URLS` instead. |
+| `Worker:ShutdownTimeoutSeconds`            | `30`                                                | Grace period for in-flight batches.                                                                  |
+| `Security:ApiKey`                          | unset                                               | When set, API requests require `X-Api-Key`.                                                          |
 
 Every setting can be overridden with the standard `Section__Key` environment variable form.
 

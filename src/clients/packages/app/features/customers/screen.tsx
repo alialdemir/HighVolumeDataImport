@@ -9,7 +9,7 @@ import { DataGrid, type DataGridColumn } from '../../components/datagrid'
 import { ErrorView } from '../../components/StateViews'
 import { formatDateTime } from '../../lib/format'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 5
 const SEARCH_MAX_LENGTH = 200
 const SEARCH_DEBOUNCE_MS = 400
 
