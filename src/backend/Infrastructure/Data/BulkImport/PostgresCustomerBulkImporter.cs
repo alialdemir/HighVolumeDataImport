@@ -13,7 +13,7 @@ namespace HighVolumeDataImport.Infrastructure.Data.BulkImport;
 public sealed class PostgresCustomerBulkImporter : ICustomerBulkImporter
 {
     private const string CopyCommand =
-        "COPY customer_staging (customer_id, first_name, last_name, national_id, email, normalized_email, phone, birth_date, created_date, row_number) FROM STDIN (FORMAT BINARY)";
+        "COPY customer_staging (customer_id, first_name, last_name, national_id, display_national_id, email, display_email, normalized_email, phone, display_phone, birth_date, created_date, row_number) FROM STDIN (FORMAT BINARY)";
 
     private const string CreateStagingCommand = """
         CREATE TEMP TABLE customer_staging (
@@ -21,9 +21,12 @@ public sealed class PostgresCustomerBulkImporter : ICustomerBulkImporter
             first_name text NOT NULL,
             last_name text NOT NULL,
             national_id text NOT NULL,
+            display_national_id text NOT NULL,
             email text NOT NULL,
+            display_email text NOT NULL,
             normalized_email text NOT NULL,
             phone text NULL,
+            display_phone text NULL,
             birth_date date NULL,
             created_date timestamptz NOT NULL,
             row_number integer NOT NULL
@@ -32,10 +35,12 @@ public sealed class PostgresCustomerBulkImporter : ICustomerBulkImporter
 
     private const string MergeCommand = """
         INSERT INTO customers
-            (customer_id, first_name, last_name, national_id, email, normalized_email,
-             phone, birth_date, created_date, imported_at, import_job_id, row_number)
-        SELECT s.customer_id, s.first_name, s.last_name, s.national_id, s.email, s.normalized_email,
-               s.phone, s.birth_date, s.created_date, @imported_at, @import_job_id, s.row_number
+            (customer_id, first_name, last_name, national_id, display_national_id,
+             email, display_email, normalized_email, phone, display_phone,
+             birth_date, created_date, imported_at, import_job_id, row_number)
+        SELECT s.customer_id, s.first_name, s.last_name, s.national_id, s.display_national_id,
+               s.email, s.display_email, s.normalized_email, s.phone, s.display_phone,
+               s.birth_date, s.created_date, @imported_at, @import_job_id, s.row_number
         FROM customer_staging s
         WHERE NOT EXISTS (
             SELECT 1 FROM customers c
@@ -77,10 +82,14 @@ public sealed class PostgresCustomerBulkImporter : ICustomerBulkImporter
                 await writer.WriteAsync(customer.FirstName, NpgsqlDbType.Text, cancellationToken);
                 await writer.WriteAsync(customer.LastName, NpgsqlDbType.Text, cancellationToken);
                 await writer.WriteAsync(customer.NationalId, NpgsqlDbType.Text, cancellationToken);
+                await writer.WriteAsync(customer.DisplayNationalId, NpgsqlDbType.Text, cancellationToken);
                 await writer.WriteAsync(customer.Email, NpgsqlDbType.Text, cancellationToken);
+                await writer.WriteAsync(customer.DisplayEmail, NpgsqlDbType.Text, cancellationToken);
                 await writer.WriteAsync(customer.NormalizedEmail, NpgsqlDbType.Text, cancellationToken);
                 if (customer.Phone is null) await writer.WriteNullAsync(cancellationToken);
                 else await writer.WriteAsync(customer.Phone, NpgsqlDbType.Text, cancellationToken);
+                if (customer.DisplayPhone is null) await writer.WriteNullAsync(cancellationToken);
+                else await writer.WriteAsync(customer.DisplayPhone, NpgsqlDbType.Text, cancellationToken);
                 if (customer.BirthDate is null) await writer.WriteNullAsync(cancellationToken);
                 else await writer.WriteAsync(customer.BirthDate.Value, NpgsqlDbType.Date, cancellationToken);
                 await writer.WriteAsync(customer.CreatedDate, NpgsqlDbType.TimestampTz, cancellationToken);

@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest'
 import { ApiClient, ApiError } from '../api/client'
 import { getApiEnvironment } from '../api/environment'
 import { ImportStatus, isActiveImportStatus } from '../api/types'
-import { maskNationalId } from '../lib/format'
 import { MAX_CSV_BYTES, validateCsvFile } from '../lib/upload'
 
 function jsonResponse(data: unknown, status = 200): Response {
@@ -167,8 +166,7 @@ describe('frontend helpers', () => {
     expect(validateCsvFile({ name: 'customers.csv', size: MAX_CSV_BYTES + 1 })).toContain('512')
   })
 
-  it('masks national IDs and recognizes active import statuses', () => {
-    expect(maskNationalId('12345678901')).toBe('123••••••01')
+  it('recognizes active import statuses', () => {
     expect(isActiveImportStatus(ImportStatus.Pending)).toBe(true)
     expect(isActiveImportStatus(ImportStatus.Processing)).toBe(true)
     expect(isActiveImportStatus(ImportStatus.Completed)).toBe(false)

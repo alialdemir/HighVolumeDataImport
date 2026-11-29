@@ -146,12 +146,13 @@ public class QueryHandlerTests
             .Handle(new GetCustomersQuery(1, 50, null, null), CancellationToken.None);
 
         result.Items.Single().CustomerId.ShouldBe("CUST-1");
-        result.Items.Single().Email.ShouldBe("A***@Example.com");
+        result.Items.Single().NationalId.ShouldBe(customer.DisplayNationalId);
+        result.Items.Single().Email.ShouldBe(customer.DisplayEmail);
         result.Items.Single().Phone.ShouldBeNull();
     }
 
     [Test]
-    public async Task GetCustomers_MasksPhoneInDto()
+    public async Task GetCustomers_ReturnsPersistedDisplayPhone()
     {
         var customer = CreateCustomer("CUST-PHONE", "+905551234567");
         var repository = new Mock<IImportRepository>();
@@ -161,7 +162,7 @@ public class QueryHandlerTests
         var result = await new GetCustomersQueryHandler(repository.Object)
             .Handle(new GetCustomersQuery(1, 50, null, null), CancellationToken.None);
 
-        result.Items.Single().Phone.ShouldBe("+90••••••••67");
+        result.Items.Single().Phone.ShouldBe(customer.DisplayPhone);
     }
 
     [Test]
@@ -177,6 +178,8 @@ public class QueryHandlerTests
 
         result.Id.ShouldBe(customer.Id);
         result.CustomerId.ShouldBe("CUST-42");
+        result.NationalId.ShouldBe(customer.DisplayNationalId);
+        result.Email.ShouldBe(customer.DisplayEmail);
     }
 
     [Test]

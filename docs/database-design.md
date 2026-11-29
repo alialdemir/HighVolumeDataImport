@@ -20,6 +20,8 @@ One row per reported problem: `row_number`, `error_type`, `error_code`, `error_m
 
 Imported customer rows. `customer_id`, `national_id`, and `normalized_email` are all unique. `import_job_id` and `row_number` trace a row back to its source. Indexes exist on each unique key plus `import_job_id`, `imported_at`.
 
+The KVKK-sensitive fields are stored twice: raw `national_id`, `email`, `phone` for search/uniqueness, and `display_national_id`, `display_email`, `display_phone` for reads. Display values are masked once when the entity is created and written through the same COPY/merge path; the API responds with the display values only. Existing rows are backfilled by the `AddCustomerDisplayColumns` migration.
+
 ## Duplicate policy
 
 1. **Within a file:** `CustomerId` → `NationalId` → normalized `Email` priority. The first key already seen in the current import rejects the row as `DuplicateInFile`.

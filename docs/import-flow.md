@@ -30,7 +30,7 @@ claim job (atomic)
 A batch flush:
 
 1. Creates an `ImportBatch` with the physical row range.
-2. COPYs valid customers into a connection-local staging table.
+2. COPYs valid customers — including the pre-masked `display_national_id`, `display_email`, and `display_phone` columns — into a connection-local staging table.
 3. Merges staging into `customers` with `NOT EXISTS` + `ON CONFLICT DO NOTHING`.
 4. Writes all errors with conflict-safe COPY.
 5. Adds one duplicate-summary error if the database skipped any rows.

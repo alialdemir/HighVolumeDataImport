@@ -82,11 +82,6 @@ export function statusColor(status: ImportStatus): StatusColor {
   }
 }
 
-export function maskNationalId(value: string): string {
-  if (value.length < 4) return '••••••••••'
-  return `${value.slice(0, 3)}••••••${value.slice(-2)}`
-}
-
 export function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message
   if (typeof error === 'string') return error

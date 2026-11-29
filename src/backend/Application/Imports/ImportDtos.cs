@@ -44,6 +44,10 @@ public sealed record ImportErrorDto(
     string? RawData,
     DateTimeOffset CreatedAt);
 
+/// <summary>
+/// Contact fields carry the KVKK-safe display values persisted on the customer row.
+/// Raw values stay in the database for search and uniqueness only.
+/// </summary>
 public sealed record CustomerDto(
     int Id,
     string CustomerId,

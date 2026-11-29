@@ -7,7 +7,7 @@ import type { Customer } from '../../api/types'
 import { useCustomer, useCustomers } from '../../api/hooks'
 import { DataGrid, type DataGridColumn } from '../../components/datagrid'
 import { ErrorView } from '../../components/StateViews'
-import { formatDateTime, maskNationalId } from '../../lib/format'
+import { formatDateTime } from '../../lib/format'
 
 const PAGE_SIZE = 20
 const SEARCH_MAX_LENGTH = 200
@@ -84,17 +84,8 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
       key: 'nationalId',
       label: 'T.C. Kimlik',
       width: 150,
-      render: (_value, row) => (
-        <SizableText
-          flex={1}
-          minW={0}
-          size="$3"
-          color="$color11"
-          numberOfLines={1}
-        >
-          {maskNationalId(row.nationalId)}
-        </SizableText>
-      ),
+      type: 'copy',
+      copyLabel: 'T.C. Kimlik',
     },
     {
       key: 'birthDate',
@@ -193,9 +184,7 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
                   <SizableText size="$2">Customer ID: {detail.data.customerId}</SizableText>
                   <SizableText size="$2">E-posta: {detail.data.email}</SizableText>
                   <SizableText size="$2">Telefon: {detail.data.phone ?? '—'}</SizableText>
-                  <SizableText size="$2">
-                    T.C. Kimlik: {maskNationalId(detail.data.nationalId)}
-                  </SizableText>
+                  <SizableText size="$2">T.C. Kimlik: {detail.data.nationalId}</SizableText>
                   <SizableText size="$2">Doğum tarihi: {detail.data.birthDate ?? '—'}</SizableText>
                   <SizableText size="$2">
                     Kayıt: {formatDateTime(detail.data.createdDate)}

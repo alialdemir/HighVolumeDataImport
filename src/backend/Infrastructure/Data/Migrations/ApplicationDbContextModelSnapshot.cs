@@ -45,6 +45,23 @@ namespace HighVolumeDataImport.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("customer_id");
 
+                    b.Property<string>("DisplayEmail")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("display_email");
+
+                    b.Property<string>("DisplayNationalId")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("display_national_id");
+
+                    b.Property<string>("DisplayPhone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("display_phone");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(256)

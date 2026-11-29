@@ -24,6 +24,9 @@ public sealed class BulkWriterTests : DatabaseTestBase
         (await db.Customers.CountAsync()).ShouldBe(100);
         var stored = await db.Customers.AsNoTracking().SingleAsync(c => c.CustomerId == "CUST-000000001");
         stored.NationalId.ShouldBe(customers[0].NationalId);
+        stored.DisplayNationalId.ShouldBe(customers[0].DisplayNationalId);
+        stored.DisplayEmail.ShouldBe(customers[0].DisplayEmail);
+        stored.DisplayPhone.ShouldBe(customers[0].DisplayPhone);
         stored.NormalizedEmail.ShouldBe("customer1@example.com");
         stored.BirthDate.ShouldBe(new DateOnly(1990, 1, 1));
     }

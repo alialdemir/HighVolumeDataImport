@@ -33,6 +33,10 @@ public class ImportProcessorTests
         fixture.Job.FailedRecords.ShouldBe(0);
         fixture.Inserted.Select(c => c.NormalizedEmail).ShouldBe(
             ["customer1@example.com", "customer2@example.com"]);
+        fixture.Inserted.Select(c => c.DisplayEmail).ShouldBe(
+            ["cu***@example.com", "cu***@example.com"]);
+        fixture.Inserted.ShouldAllBe(c => c.DisplayNationalId.Length == 11
+            && c.DisplayNationalId.Contains('•'));
         fixture.Importer.Verify(i => i.ImportAsync(fixture.Job.Id, It.IsAny<IReadOnlyList<Customer>>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 

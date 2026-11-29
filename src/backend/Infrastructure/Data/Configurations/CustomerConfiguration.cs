@@ -15,9 +15,13 @@ public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.Property(c => c.FirstName).IsRequired().HasMaxLength(100);
         builder.Property(c => c.LastName).IsRequired().HasMaxLength(100);
         builder.Property(c => c.NationalId).IsRequired().HasMaxLength(11);
+        builder.Property(c => c.DisplayNationalId).IsRequired().HasMaxLength(11);
         builder.Property(c => c.Email).IsRequired().HasMaxLength(256);
+        // Masking adds a fixed suffix to the local part, so allow a little more than the raw value.
+        builder.Property(c => c.DisplayEmail).IsRequired().HasMaxLength(300);
         builder.Property(c => c.NormalizedEmail).IsRequired().HasMaxLength(256);
         builder.Property(c => c.Phone).HasMaxLength(20);
+        builder.Property(c => c.DisplayPhone).HasMaxLength(20);
 
         // Final database-level guarantee against concurrent duplicate inserts.
         builder.HasIndex(c => c.CustomerId).IsUnique();

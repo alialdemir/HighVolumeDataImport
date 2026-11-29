@@ -40,6 +40,27 @@ public sealed class SchemaMigrationTests : DatabaseTestBase
     }
 
     [Test]
+    public async Task AddCustomerDisplayColumnsMigration_CreatesMaskedColumns()
+    {
+        await using var connection = new NpgsqlConnection(ConnectionString);
+        await connection.OpenAsync();
+
+        await using var command = new NpgsqlCommand("""
+            SELECT column_name FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'customers'
+              AND column_name IN ('display_national_id', 'display_email', 'display_phone')
+            ORDER BY column_name
+            """, connection);
+        var columns = new List<string>();
+        await using (var reader = await command.ExecuteReaderAsync())
+        {
+            while (await reader.ReadAsync()) columns.Add(reader.GetString(0));
+        }
+
+        columns.ShouldBe(["display_email", "display_national_id", "display_phone"]);
+    }
+
+    [Test]
     public async Task InitialMigration_CreatesCascadingBatchAndErrorForeignKeys()
     {
         await using var connection = new NpgsqlConnection(ConnectionString);

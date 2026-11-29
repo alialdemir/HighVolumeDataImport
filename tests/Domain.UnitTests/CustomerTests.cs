@@ -21,6 +21,9 @@ public class CustomerTests
         customer.FirstName.ShouldBe("Ayşe");
         customer.LastName.ShouldBe("Yılmaz");
         customer.Email.ShouldBe("Ayse@Example.COM");
+        customer.DisplayNationalId.ShouldBe("123••••••50");
+        customer.DisplayEmail.ShouldBe("Ay***@Example.COM");
+        customer.DisplayPhone.ShouldBe("+90••••••••67");
         customer.NormalizedEmail.ShouldBe("ayse@example.com");
         customer.BirthDate.ShouldBe(new DateOnly(1990, 1, 1));
         customer.ImportedAt.ShouldBe(Created);
@@ -40,5 +43,7 @@ public class CustomerTests
         customer.ImportedAt.ShouldBeLessThanOrEqualTo(after);
         customer.BirthDate.ShouldBeNull();
         customer.Phone.ShouldBeNull();
+        customer.DisplayEmail.ShouldBe("a***@b.com");
+        customer.DisplayPhone.ShouldBeNull();
     }
 }

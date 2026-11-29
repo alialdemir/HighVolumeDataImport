@@ -77,7 +77,7 @@ Query: `page`, `pageSize`, optional `importJobId`.
 
 Looks up by business `CustomerId` (not the numeric surrogate id). `404` when unknown.
 
-Customer responses mask sensitive contact fields: `Email` keeps only the first local-part character(s) (`as***@example.com`) and `Phone` keeps the first three and last two characters (`+90••••••••67`). Search still runs against the stored unmasked values.
+Customer responses return the KVKK-safe display columns persisted at import time: `NationalId`, `Email`, and `Phone` contain the masked `Display*` values (for example `as***@example.com` and `+90••••••••67`). Raw values never leave the API. Search and duplicate detection still run against the stored unmasked values.
 
 ## Health
 
