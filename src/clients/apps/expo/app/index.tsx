@@ -1,17 +1,18 @@
-import { HomeScreen } from 'app/features/home/screen'
-import { Stack, useRouter } from 'expo-router'
+import { AdminShell } from 'app/components/AdminShell'
+import { DashboardScreen } from 'app/features/dashboard/screen'
+import { SafeArea } from 'app/provider/safe-area'
+import { Stack } from 'expo-router'
 
 export default function Screen() {
-  const router = useRouter()
-
   return (
-    <>
-      <Stack.Screen
-        options={{
-          title: 'Home',
-        }}
-      />
-      <HomeScreen onLinkPress={() => router.push('/user/nate')} />
-    </>
+    <SafeArea style={{ flex: 1 }}>
+      <Stack.Screen options={{ title: 'Dashboard' }} />
+      <AdminShell
+        title="Dashboard"
+        subtitle="Import işlemlerinin özeti"
+      >
+        <DashboardScreen />
+      </AdminShell>
+    </SafeArea>
   )
 }

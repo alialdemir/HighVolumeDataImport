@@ -1,6 +1,6 @@
 # Final Report — HighVolumeDataImport
 
-All figures below come from actual local runs on 2026-11-28/29. Nothing is estimated.
+All figures below come from actual local runs on 2026-11-28/29. Nothing is estimated. Later additions (management frontend, aggregate stats endpoint and list filters) are called out explicitly where they changed the original measurements.
 
 ## 1. Project architecture
 
@@ -18,7 +18,7 @@ Tests ─────┘                     └──────────�
 
 .NET 10 (LTS), C# minimal APIs, EF Core 10 + Npgsql, PostgreSQL 16, Hangfire 1.8.25 with Hangfire.PostgreSql 1.21.1, CsvHelper 34.1.0, MediatR, FluentValidation, Serilog.AspNetCore 11.0.0, Scalar/OpenAPI, NUnit + Shouldly + Moq + Testcontainers + Respawn + WebApplicationFactory, .NET Aspire 13.6.5 AppHost, Docker Compose, GitHub Actions.
 
-No Redis was added (no real requirement), and no UI project was created (bonus only).
+No Redis was added (no real requirement). The bonus management UI was subsequently implemented with Next.js App Router, Expo Router, Tamagui, Solito navigation, TanStack Query, React Hook Form and Zod (see section 21).
 
 ## 3. API / Worker separation
 
@@ -74,11 +74,13 @@ Tables: `import_jobs` (aggregate root + counters + version token), `import_batch
 | Project | Passed | Failed |
 | --- | ---: | ---: |
 | Infrastructure.IntegrationTests (real PostgreSQL/Testcontainers/Respawn) | 15 | 0 |
-| Web.IntegrationTests (WebApplicationFactory + Testcontainers, API↔Worker end-to-end) | 10 | 0 |
+| Web.IntegrationTests (WebApplicationFactory + Testcontainers, API↔Worker end-to-end) | 13 | 0 |
 
-**25 integration tests passed. Total: 122/122 passed, 0 failed, 0 skipped.**
+The three additional Web tests cover the real-PostgreSQL `/api/imports/stats` aggregates, import `search`/`status`/`from`/`to` filters, and customer `search`. **28 integration tests passed. Total: 125/125 passed, 0 failed, 0 skipped.**
 
 ## 11. Test coverage (measured)
+
+The coverage snapshot below was captured before the aggregate-stats/list-filter and management-frontend additions; it was not re-measured in this pass.
 
 | Package | Line | Branch |
 | --- | ---: | ---: |
@@ -175,10 +177,43 @@ Remote: `https://github.com/alialdemir/HighVolumeDataImport.git` (private).
 
 ## 20. Gaps and possible improvements
 
-1. Bonus React dashboard not implemented (explicitly optional; base score unaffected).
+1. Native Expo binaries were type-checked and web-exported, but no iOS/Android simulator or device build was run in this environment. Browser E2E coverage is limited to build output and dev-server startup; no Playwright assertion runs against a live API.
 2. CPU usage, per-batch duration, and PostgreSQL-side query timing not captured by the harness.
 3. Graceful shutdown with an actually in-flight batch is implemented but not covered by an automated test.
 4. Code scanning (CodeQL) is not active because GitHub Advanced Security is not licensed for this private personal repository; the analysis workflow was removed rather than left permanently failing.
 5. Root `README.md` cannot coexist with the protected `readme.md` on this case-insensitive macOS volume; the project README is committed as `docs/README.md`. This is intentional to guarantee the requirement file is never committed.
 6. Benchmarks ran in Docker Desktop with 3.83 GB RAM; production sizing needs re-measurement on target hardware.
 7. Authentication is optional defense-in-depth only; a real identity/authorization model would be needed for multi-tenant exposure.
+
+## 21. Frontend management panels
+
+Both client apps now expose the same six management screens through shared code in `src/clients/packages/app`:
+
+| Screen | Next.js route | Expo route |
+| --- | --- | --- |
+| Dashboard | `/` | `/` |
+| CSV upload | `/imports/upload` | `/imports/upload` |
+| Import history | `/imports` | `/imports` |
+| Import detail | `/imports/[id]` | `/imports/[id]` |
+| Error report | `/imports/[id]/errors` | `/imports/[id]/errors` |
+| Customers | `/customers` | `/customers` |
+
+Implementation details:
+
+- UI is Tamagui (`@my/ui`) throughout; navigation uses the existing Solito/Expo Router/Next App Router setup. No Tailwind/NativeWind was added.
+- A centralized `ApiClient` and TanStack Query hooks consume the real backend: aggregate stats, filtered import list, import detail/summary/errors, CSV error export, multipart upload (`file`), retry, cancel, customer list and customer detail. No mock data or invented counters are used.
+- API URLs come from `NEXT_PUBLIC_API_URL` / `EXPO_PUBLIC_API_URL` with the standalone Web default `http://localhost:5145`; optional `NEXT_PUBLIC_API_KEY` / `EXPO_PUBLIC_API_KEY` are sent as `X-Api-Key`. Example files are committed for both apps.
+- Uploads are validated client-side (`.csv`, non-empty, 512 MiB limit) and then posted as `FormData`. Web uses a file input plus drag/drop; native uses `expo-document-picker`.
+- Error CSV export uses a browser object URL on web and `expo-file-system` + `expo-sharing` on native. Personal data is masked in the customer list and raw error rows are hidden behind an explicit toggle.
+- Loading, success, empty and error states are implemented on every data screen; active imports poll every two seconds. Dark/light mode uses the existing Tamagui theme switch.
+- The backend was extended with `GET /api/imports/stats` and `search`/`from`/`to` on `GET /api/imports` plus `search` on `GET /api/customers`, so the screens are backed by real aggregates and filters rather than frontend approximations.
+
+Verification after these additions:
+
+- `dotnet build HighVolumeDataImport.sln`: 0 warnings, 0 errors.
+- `dotnet test HighVolumeDataImport.sln`: 125/125 passed (46 domain, 51 application, 15 infrastructure integration, 13 web integration).
+- `yarn typecheck`: shared package, Next app and Expo app all passed.
+- `yarn lint`: Biome check passed for 55 files.
+- `yarn test`: 10/10 frontend tests passed (API client/helpers, Next build route assertions, Next dev-server startup).
+- `yarn web:prod`: Next 16 production build passed with `typescript.ignoreBuildErrors: false`; all six management routes are present.
+- `expo export --platform web`: succeeded; only informational Tamagui/Zeego warnings were emitted. Native simulator/device packaging was not run, as noted in section 20.

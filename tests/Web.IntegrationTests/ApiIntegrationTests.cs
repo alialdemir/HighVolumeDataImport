@@ -125,6 +125,131 @@ public sealed class ApiIntegrationTests : WebIntegrationTestBase
     }
 
     [Test]
+    public async Task GetImportStats_ReturnsAggregatesFromDatabase()
+    {
+        var pending = ImportJob.Create("pending.csv", "/storage/pending.csv", 10);
+
+        var processing = ImportJob.Create("processing.csv", "/storage/processing.csv", 20);
+        processing.Start();
+        processing.SetTotalRecords(10);
+        processing.RecordBatch(4, 3, 1, 0, 1);
+
+        var completed = ImportJob.Create("completed.csv", "/storage/completed.csv", 30);
+        completed.Start();
+        completed.SetTotalRecords(6);
+        completed.RecordBatch(6, 6, 0, 0, 1);
+        completed.Complete();
+
+        var failed = ImportJob.Create("failed.csv", "/storage/failed.csv", 40);
+        failed.Start();
+        failed.Fail("boom");
+
+        await using (var seed = CreateDb())
+        {
+            seed.ImportJobs.AddRange(pending, processing, completed, failed);
+            await seed.SaveChangesAsync();
+        }
+
+        using var factory = CreateApiFactory();
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/api/imports/stats");
+        var body = await response.Content.ReadAsStringAsync();
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, body);
+
+        using var payload = JsonDocument.Parse(body);
+        var root = payload.RootElement;
+        root.GetProperty("totalImports").GetInt32().ShouldBe(4);
+        root.GetProperty("completedImports").GetInt32().ShouldBe(1);
+        root.GetProperty("activeImports").GetInt32().ShouldBe(2);
+        root.GetProperty("partiallyCompletedImports").GetInt32().ShouldBe(0);
+        root.GetProperty("failedImports").GetInt32().ShouldBe(1);
+        root.GetProperty("cancelledImports").GetInt32().ShouldBe(0);
+        root.GetProperty("totalRecords").GetInt64().ShouldBe(16);
+        root.GetProperty("processedRecords").GetInt64().ShouldBe(10);
+        root.GetProperty("successfulRecords").GetInt64().ShouldBe(9);
+        root.GetProperty("failedRecords").GetInt64().ShouldBe(1);
+        root.GetProperty("duplicateRecords").GetInt64().ShouldBe(0);
+    }
+
+    [Test]
+    public async Task GetImports_FiltersBySearchStatusAndDateRange()
+    {
+        var from = DateTimeOffset.UtcNow.AddMinutes(-1);
+        var to = DateTimeOffset.UtcNow.AddMinutes(1);
+        var alpha = ImportJob.Create("alpha.csv", "/storage/alpha.csv", 10);
+        var beta = ImportJob.Create("beta.csv", "/storage/beta.csv", 20);
+        beta.Start();
+        beta.Fail("boom");
+        var old = ImportJob.Create("alpha-old.csv", "/storage/alpha-old.csv", 30);
+
+        await using (var seed = CreateDb())
+        {
+            seed.ImportJobs.AddRange(alpha, beta, old);
+            await seed.SaveChangesAsync();
+            old.Cancel();
+            await seed.SaveChangesAsync();
+        }
+
+        using var factory = CreateApiFactory();
+        using var client = factory.CreateClient();
+
+        var query =
+            $"page=1&pageSize=20&search={Uri.EscapeDataString("alpha")}" +
+            $"&status={(int)ImportStatus.Pending}" +
+            $"&from={Uri.EscapeDataString(from.ToString("O"))}" +
+            $"&to={Uri.EscapeDataString(to.ToString("O"))}";
+        var response = await client.GetAsync($"/api/imports/?{query}");
+        var body = await response.Content.ReadAsStringAsync();
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, body);
+
+        using var payload = JsonDocument.Parse(body);
+        payload.RootElement.GetProperty("totalCount").GetInt32().ShouldBe(1);
+        var item = payload.RootElement.GetProperty("items")[0];
+        item.GetProperty("fileName").GetString().ShouldBe("alpha.csv");
+        item.GetProperty("status").GetInt32().ShouldBe((int)ImportStatus.Pending);
+
+        var future = await client.GetAsync(
+            $"/api/imports/?page=1&pageSize=20&from=" +
+            Uri.EscapeDataString(DateTimeOffset.UtcNow.AddDays(1).ToString("O")));
+        using var futurePayload = JsonDocument.Parse(await future.Content.ReadAsStringAsync());
+        futurePayload.RootElement.GetProperty("totalCount").GetInt32().ShouldBe(0);
+    }
+
+    [Test]
+    public async Task GetCustomers_FiltersBySearchAcrossNameIdAndEmail()
+    {
+        var job = ImportJob.Create("customers.csv", "/storage/customers.csv", 10);
+        await using (var seed = CreateDb())
+        {
+            seed.ImportJobs.Add(job);
+            await seed.SaveChangesAsync();
+
+            seed.Customers.AddRange(
+                Customer.Create(
+                    "CUST-A", "Ayşe", "Yılmaz", "10000000146", "ayse@example.com",
+                    "AYSE@EXAMPLE.COM", null, null, DateTimeOffset.UtcNow, job.Id, 1),
+                Customer.Create(
+                    "CUST-B", "Mehmet", "Demir", "10000000244", "mehmet@example.com",
+                    "MEHMET@EXAMPLE.COM", null, null, DateTimeOffset.UtcNow, job.Id, 2));
+            await seed.SaveChangesAsync();
+        }
+
+        using var factory = CreateApiFactory();
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync(
+            $"/api/customers/?page=1&pageSize=20&search={Uri.EscapeDataString("ayşe")}");
+        var body = await response.Content.ReadAsStringAsync();
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, body);
+
+        using var payload = JsonDocument.Parse(body);
+        payload.RootElement.GetProperty("totalCount").GetInt32().ShouldBe(1);
+        payload.RootElement.GetProperty("items")[0]
+            .GetProperty("customerId").GetString().ShouldBe("CUST-A");
+    }
+
+    [Test]
     public async Task ApiKey_WhenConfigured_IsEnforcedOnlyForApiRoutes()
     {
         Environment.SetEnvironmentVariable("Security__ApiKey", "secret");

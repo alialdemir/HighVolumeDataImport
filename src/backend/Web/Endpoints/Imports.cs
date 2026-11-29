@@ -5,6 +5,7 @@ using HighVolumeDataImport.Application.Imports.Commands.RetryImport;
 using HighVolumeDataImport.Application.Imports.Commands.UploadImport;
 using HighVolumeDataImport.Application.Imports.Queries.GetImportById;
 using HighVolumeDataImport.Application.Imports.Queries.GetImportErrors;
+using HighVolumeDataImport.Application.Imports.Queries.GetImportStats;
 using HighVolumeDataImport.Application.Imports.Queries.GetImportSummary;
 using HighVolumeDataImport.Application.Imports.Queries.GetImports;
 using HighVolumeDataImport.Domain.Enums;
@@ -40,16 +41,34 @@ public sealed class Imports : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .WithName("UploadImport");
 
-        group.MapGet("/", async Task<IResult> (ISender sender, int page, int pageSize, ImportStatus? status, CancellationToken cancellationToken) =>
+        group.MapGet("/", async Task<IResult> (
+                ISender sender,
+                int page,
+                int pageSize,
+                ImportStatus? status,
+                string? search,
+                DateTimeOffset? from,
+                DateTimeOffset? to,
+                CancellationToken cancellationToken) =>
             {
                 var result = await sender.Send(new GetImportsQuery(
                     page == 0 ? 1 : page,
                     pageSize == 0 ? 50 : pageSize,
-                    status), cancellationToken);
+                    status,
+                    search,
+                    from,
+                    to), cancellationToken);
                 return Results.Ok(result);
             })
             .Produces(StatusCodes.Status200OK)
             .WithName("GetImports");
+
+        group.MapGet("/stats", async Task<IResult> (ISender sender, CancellationToken cancellationToken) =>
+            {
+                return Results.Ok(await sender.Send(new GetImportStatsQuery(), cancellationToken));
+            })
+            .Produces<ImportStatsDto>()
+            .WithName("GetImportStats");
 
         group.MapGet("/{id:guid}", async Task<IResult> (Guid id, ISender sender, CancellationToken cancellationToken) =>
             {

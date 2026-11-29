@@ -10,12 +10,13 @@ public sealed class Customers : IEndpointGroup
     public static void Map(RouteGroupBuilder group)
     {
         group.MapGet("/", async Task<IResult> (
-                ISender sender, int page, int pageSize, Guid? importJobId, CancellationToken cancellationToken) =>
+                ISender sender, int page, int pageSize, Guid? importJobId, string? search, CancellationToken cancellationToken) =>
             {
                 var result = await sender.Send(new GetCustomersQuery(
                     page == 0 ? 1 : page,
                     pageSize == 0 ? 50 : pageSize,
-                    importJobId), cancellationToken);
+                    importJobId,
+                    search), cancellationToken);
                 return Results.Ok(result);
             })
             .Produces(StatusCodes.Status200OK)

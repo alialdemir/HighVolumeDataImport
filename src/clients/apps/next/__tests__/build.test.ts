@@ -52,9 +52,14 @@ test('Next.js build completes', async () => {
     // Check for route information
     expect(result).toContain('Route (app)')
 
-    // Check for specific route patterns (app router only)
+    // Check for the management screens plus the original sample route
     expect(result).toContain('○ /')
     expect(result).toContain('○ /_not-found')
+    expect(result).toContain('○ /customers')
+    expect(result).toContain('○ /imports')
+    expect(result).toContain('○ /imports/upload')
+    expect(result).toContain('ƒ /imports/[id]')
+    expect(result).toContain('ƒ /imports/[id]/errors')
     expect(result).toContain('ƒ /user/[id]')
 
     // Check for static and dynamic route indicators

@@ -49,10 +49,24 @@ public sealed class ImportRepository : IImportRepository
             .MaxAsync(cancellationToken);
 
     public async Task<PaginatedResult<ImportJob>> ListAsync(
-        int page, int pageSize, ImportStatus? status, CancellationToken cancellationToken)
+        int page,
+        int pageSize,
+        ImportStatus? status,
+        string? search,
+        DateTimeOffset? from,
+        DateTimeOffset? to,
+        CancellationToken cancellationToken)
     {
         var query = _db.ImportJobs.AsNoTracking().AsQueryable();
         if (status.HasValue) query = query.Where(j => j.Status == status.Value);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = LikePattern(search);
+            query = query.Where(j => EF.Functions.ILike(j.FileName, pattern, "\\"));
+        }
+
+        if (from.HasValue) query = query.Where(j => j.CreatedAt >= from.Value);
+        if (to.HasValue) query = query.Where(j => j.CreatedAt <= to.Value);
 
         var total = await query.CountAsync(cancellationToken);
         var items = await query.OrderByDescending(j => j.CreatedAt)
@@ -63,11 +77,41 @@ public sealed class ImportRepository : IImportRepository
         return new PaginatedResult<ImportJob>(items, total, page, pageSize);
     }
 
+    public async Task<ImportStats> GetStatsAsync(CancellationToken cancellationToken)
+    {
+        var stats = await _db.ImportJobs.AsNoTracking()
+            .GroupBy(_ => 1)
+            .Select(g => new ImportStats(
+                g.Count(),
+                g.Count(j => j.Status == ImportStatus.Completed),
+                g.Count(j => j.Status == ImportStatus.Pending || j.Status == ImportStatus.Processing),
+                g.Count(j => j.Status == ImportStatus.PartiallyCompleted),
+                g.Count(j => j.Status == ImportStatus.Failed),
+                g.Count(j => j.Status == ImportStatus.Cancelled),
+                g.Sum(j => (long)j.TotalRecords),
+                g.Sum(j => (long)j.ProcessedRecords),
+                g.Sum(j => (long)j.SuccessfulRecords),
+                g.Sum(j => (long)j.FailedRecords),
+                g.Sum(j => (long)j.DuplicateRecords)))
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return stats ?? new ImportStats(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    }
+
     public async Task<PaginatedResult<Customer>> ListCustomersAsync(
-        int page, int pageSize, Guid? importJobId, CancellationToken cancellationToken)
+        int page, int pageSize, Guid? importJobId, string? search, CancellationToken cancellationToken)
     {
         var query = _db.Customers.AsNoTracking().AsQueryable();
         if (importJobId.HasValue) query = query.Where(c => c.ImportJobId == importJobId.Value);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = LikePattern(search);
+            query = query.Where(c =>
+                EF.Functions.ILike(c.CustomerId, pattern, "\\") ||
+                EF.Functions.ILike(c.FirstName, pattern, "\\") ||
+                EF.Functions.ILike(c.LastName, pattern, "\\") ||
+                EF.Functions.ILike(c.Email, pattern, "\\"));
+        }
 
         var total = await query.CountAsync(cancellationToken);
         var items = await query.OrderBy(c => c.Id)
@@ -129,5 +173,14 @@ public sealed class ImportRepository : IImportRepository
                 .SetProperty(j => j.Version, j => j.Version + 1), cancellationToken);
 
         return updated > 0;
+    }
+
+    private static string LikePattern(string value)
+    {
+        var escaped = value.Trim()
+            .Replace("\\", "\\\\")
+            .Replace("%", "\\%")
+            .Replace("_", "\\_");
+        return $"%{escaped}%";
     }
 }

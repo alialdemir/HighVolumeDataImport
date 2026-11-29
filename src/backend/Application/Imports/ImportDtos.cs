@@ -57,3 +57,16 @@ public sealed record CustomerDto(
     DateTimeOffset ImportedAt);
 
 public sealed record UploadImportResult(Guid ImportId, ImportStatus Status, string Message);
+
+public sealed record ImportStatsDto(
+    int TotalImports,
+    int CompletedImports,
+    int ActiveImports,
+    int PartiallyCompletedImports,
+    int FailedImports,
+    int CancelledImports,
+    long TotalRecords,
+    long ProcessedRecords,
+    long SuccessfulRecords,
+    long FailedRecords,
+    long DuplicateRecords);

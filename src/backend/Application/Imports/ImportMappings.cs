@@ -1,3 +1,4 @@
+using HighVolumeDataImport.Application.Common.Models;
 using HighVolumeDataImport.Application.Imports;
 using HighVolumeDataImport.Domain.Entities;
 
@@ -46,6 +47,19 @@ public static class ImportMappings
             progress,
             job.ErrorMessage);
     }
+
+    public static ImportStatsDto ToDto(ImportStats stats) => new(
+        stats.TotalImports,
+        stats.CompletedImports,
+        stats.ActiveImports,
+        stats.PartiallyCompletedImports,
+        stats.FailedImports,
+        stats.CancelledImports,
+        stats.TotalRecords,
+        stats.ProcessedRecords,
+        stats.SuccessfulRecords,
+        stats.FailedRecords,
+        stats.DuplicateRecords);
 
     public static ImportErrorDto ToDto(ImportError error) => new(
         error.Id,

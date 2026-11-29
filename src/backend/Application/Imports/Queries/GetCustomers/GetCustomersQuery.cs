@@ -5,7 +5,8 @@ using HighVolumeDataImport.Domain.Entities;
 
 namespace HighVolumeDataImport.Application.Imports.Queries.GetCustomers;
 
-public sealed record GetCustomersQuery(int Page, int PageSize, Guid? ImportJobId) : IRequest<PaginatedResult<CustomerDto>>;
+public sealed record GetCustomersQuery(int Page, int PageSize, Guid? ImportJobId, string? Search)
+    : IRequest<PaginatedResult<CustomerDto>>;
 
 public sealed class GetCustomersQueryHandler : IRequestHandler<GetCustomersQuery, PaginatedResult<CustomerDto>>
 {
@@ -15,7 +16,8 @@ public sealed class GetCustomersQueryHandler : IRequestHandler<GetCustomersQuery
 
     public async Task<PaginatedResult<CustomerDto>> Handle(GetCustomersQuery request, CancellationToken cancellationToken)
     {
-        var result = await _repository.ListCustomersAsync(request.Page, request.PageSize, request.ImportJobId, cancellationToken);
+        var result = await _repository.ListCustomersAsync(
+            request.Page, request.PageSize, request.ImportJobId, request.Search, cancellationToken);
         return new PaginatedResult<CustomerDto>(
             result.Items.Select(ImportMappings.ToDto).ToArray(),
             result.TotalCount,
@@ -30,6 +32,7 @@ public sealed class GetCustomersQueryValidator : FluentValidation.AbstractValida
     {
         RuleFor(q => q.Page).GreaterThanOrEqualTo(1);
         RuleFor(q => q.PageSize).InclusiveBetween(1, 200);
+        RuleFor(q => q.Search).MaximumLength(200);
     }
 }
 

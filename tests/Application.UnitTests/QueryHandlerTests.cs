@@ -47,16 +47,18 @@ public class QueryHandlerTests
     {
         var job = TestSupport.NewPendingJob();
         var repository = new Mock<IImportRepository>();
-        repository.Setup(r => r.ListAsync(2, 25, ImportStatus.Completed, It.IsAny<CancellationToken>()))
+        repository.Setup(r => r.ListAsync(
+                2, 25, ImportStatus.Completed, null, null, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new PaginatedResult<ImportJob>([job], 1, 2, 25));
 
         var result = await new GetImportsQueryHandler(repository.Object)
-            .Handle(new GetImportsQuery(2, 25, ImportStatus.Completed), CancellationToken.None);
+            .Handle(new GetImportsQuery(2, 25, ImportStatus.Completed, null, null, null), CancellationToken.None);
 
         result.TotalCount.ShouldBe(1);
         result.Page.ShouldBe(2);
         result.Items.Single().Id.ShouldBe(job.Id);
-        repository.Verify(r => r.ListAsync(2, 25, ImportStatus.Completed, It.IsAny<CancellationToken>()), Times.Once);
+        repository.Verify(r => r.ListAsync(
+            2, 25, ImportStatus.Completed, null, null, null, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Test]
@@ -137,11 +139,11 @@ public class QueryHandlerTests
     {
         var customer = CreateCustomer("CUST-1");
         var repository = new Mock<IImportRepository>();
-        repository.Setup(r => r.ListCustomersAsync(1, 50, null, It.IsAny<CancellationToken>()))
+        repository.Setup(r => r.ListCustomersAsync(1, 50, null, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new PaginatedResult<Customer>([customer], 1, 1, 50));
 
         var result = await new GetCustomersQueryHandler(repository.Object)
-            .Handle(new GetCustomersQuery(1, 50, null), CancellationToken.None);
+            .Handle(new GetCustomersQuery(1, 50, null, null), CancellationToken.None);
 
         result.Items.Single().CustomerId.ShouldBe("CUST-1");
         result.Items.Single().Email.ShouldBe("A@Example.com");

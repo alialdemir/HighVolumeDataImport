@@ -1,9 +1,15 @@
 'use client'
 
-import { HomeScreen } from 'app/features/home/screen'
-import { useRouter } from 'next/navigation'
+import { AdminShell } from 'app/components/AdminShell'
+import { DashboardScreen } from 'app/features/dashboard/screen'
 
 export default function Page() {
-  const router = useRouter()
-  return <HomeScreen onLinkPress={() => router.push('/user/nate')} />
+  return (
+    <AdminShell
+      title="Dashboard"
+      subtitle="Import işlemlerinin gerçek zamanlı özeti"
+    >
+      <DashboardScreen />
+    </AdminShell>
+  )
 }

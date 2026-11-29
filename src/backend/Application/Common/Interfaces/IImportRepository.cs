@@ -1,3 +1,4 @@
+using HighVolumeDataImport.Application.Common.Models;
 using HighVolumeDataImport.Domain.Entities;
 using HighVolumeDataImport.Domain.Enums;
 
@@ -21,12 +22,18 @@ public interface IImportRepository
         int page,
         int pageSize,
         ImportStatus? status,
+        string? search,
+        DateTimeOffset? from,
+        DateTimeOffset? to,
         CancellationToken cancellationToken);
+
+    Task<ImportStats> GetStatsAsync(CancellationToken cancellationToken);
 
     Task<PaginatedResult<Customer>> ListCustomersAsync(
         int page,
         int pageSize,
         Guid? importJobId,
+        string? search,
         CancellationToken cancellationToken);
 
     Task<PaginatedResult<ImportError>> ListErrorsAsync(
