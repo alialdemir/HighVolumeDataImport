@@ -1,0 +1,5 @@
+Customer ID,First Name,Last Name,National ID,Email,Phone,Birth Date,Created Date
+TARIH-000000001,Ayşe,Yılmaz,50505061754,tarih.1@example.com,,1990-01-01,2026-01-01T00:00:00Z
+TARIH-000000002,Ali,Demir,50505062744,tarih.2@example.com,,1990/01/01,2026-01-01T00:00:00Z
+TARIH-000000003,Zeynep,Kaya,50505063734,tarih.3@example.com,,01.01.1990,2026-01-01T00:00:00Z
+TARIH-000000004,Mert,Öztürk,50505064724,tarih.4@example.com,,01/01/1990,2026-01-01T00:00:00Z

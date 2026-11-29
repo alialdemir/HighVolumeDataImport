@@ -1,0 +1,2 @@
+Customer ID,First Name,Last Name,National ID,Email,Phone,Birth Date,Created Date
+UZANTI-000000001,Ayşe,Yılmaz,50505061754,uzanti.1@example.com,+905550000001,1990-01-01,2026-01-01T00:00:00Z
