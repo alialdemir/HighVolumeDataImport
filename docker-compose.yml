@@ -21,7 +21,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: src/Web/Dockerfile
+      dockerfile: src/backend/Web/Dockerfile
     restart: unless-stopped
     stop_grace_period: 60s
     depends_on:
@@ -45,7 +45,7 @@ services:
   worker:
     build:
       context: .
-      dockerfile: src/Worker/Dockerfile
+      dockerfile: src/backend/Worker/Dockerfile
     restart: unless-stopped
     stop_grace_period: 60s
     depends_on:

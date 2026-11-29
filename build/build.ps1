@@ -5,8 +5,8 @@ param (
 
 $ErrorActionPreference = "Stop"
 
-$solution = "HighVolumeDataImport.slnx"
-$clientApps = @("./src/Web/ClientApp", "./src/Web/ClientApp-React")
+$solution = "HighVolumeDataImport.sln"
+$clientApps = @("./src/backend/Web/ClientApp", "./src/backend/Web/ClientApp-React")
 
 Write-Host "Building solution..."
 dotnet build $solution --configuration $Configuration

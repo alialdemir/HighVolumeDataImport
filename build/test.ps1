@@ -38,7 +38,7 @@ function CreateAndTestProject {
 
             if ($clientFramework -ne "none") {
                 Write-Host "Building client app: $name"
-                Push-Location "./src/Web/ClientApp"
+                Push-Location "./src/backend/Web/ClientApp"
                 try {
                     npm ci
                     if ($LASTEXITCODE -ne 0) { throw "npm ci failed for $name" }

@@ -25,10 +25,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Application\Application.csproj" />
-    <ProjectReference Include="..\..\src\Infrastructure\Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\Web\Web.csproj" />
-    <ProjectReference Include="..\..\src\Worker\HighVolumeDataImport.Worker.csproj" Aliases="WorkerAssembly" />
+    <ProjectReference Include="..\..\src\backend\Application\Application.csproj" />
+    <ProjectReference Include="..\..\src\backend\Infrastructure\Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\backend\Web\Web.csproj" />
+    <ProjectReference Include="..\..\src\backend\Worker\HighVolumeDataImport.Worker.csproj" Aliases="WorkerAssembly" />
   </ItemGroup>
 
   <ItemGroup>

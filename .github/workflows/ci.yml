@@ -60,9 +60,9 @@ jobs:
       matrix:
         include:
           - name: api
-            dockerfile: src/Web/Dockerfile
+            dockerfile: src/backend/Web/Dockerfile
           - name: worker
-            dockerfile: src/Worker/Dockerfile
+            dockerfile: src/backend/Worker/Dockerfile
     steps:
       - uses: actions/checkout@v4
 

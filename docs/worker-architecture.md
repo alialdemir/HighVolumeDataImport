@@ -2,7 +2,7 @@
 
 ## Separate executable
 
-`src/Worker` builds `HighVolumeDataImport.Worker.dll`, an independent executable. It references the same Application and Infrastructure assemblies as the API, but it is the **only** host that calls `AddHangfireServer()`.
+`src/backend/Worker` builds `HighVolumeDataImport.Worker.dll`, an independent executable. It references the same Application and Infrastructure assemblies as the API, but it is the **only** host that calls `AddHangfireServer()`.
 
 Responsibilities:
 

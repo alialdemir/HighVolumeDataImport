@@ -1,12 +1,12 @@
 # Build context is the repository root:
-#   docker build -f src/Worker/Dockerfile -t hvdi-worker .
+#   docker build -f src/backend/Worker/Dockerfile -t hvdi-worker .
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY Directory.Build.props Directory.Packages.props Directory.Packages.net10.0.props global.json ./
-COPY src/ src/
-RUN dotnet restore src/Worker/HighVolumeDataImport.Worker.csproj
-RUN dotnet publish src/Worker/HighVolumeDataImport.Worker.csproj -c Release -o /app/publish --no-restore
+COPY src/backend/ src/backend/
+RUN dotnet restore src/backend/Worker/HighVolumeDataImport.Worker.csproj
+RUN dotnet publish src/backend/Worker/HighVolumeDataImport.Worker.csproj -c Release -o /app/publish --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app

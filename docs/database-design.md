@@ -50,8 +50,8 @@ Counters are updated **once per batch**, not per row. `ImportBatch` rows make th
 
 ```bash
 dotnet ef database update \
-  --project src/Infrastructure/Infrastructure.csproj \
-  --startup-project src/Web/Web.csproj
+  --project src/backend/Infrastructure/Infrastructure.csproj \
+  --startup-project src/backend/Web/Web.csproj
 ```
 
 Integration tests call `Database.MigrateAsync()` against a disposable Testcontainers PostgreSQL instance, so no migration is faked with an in-memory provider.

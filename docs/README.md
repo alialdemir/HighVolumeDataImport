@@ -19,17 +19,20 @@ Projects:
 
 | Project | Responsibility |
 | --- | --- |
-| `src/Domain` | Entities, enums, state machine, validation-independent business rules. |
-| `src/Application` | CQRS commands/queries, streaming processor, port interfaces. |
-| `src/Infrastructure` | EF Core, PostgreSQL COPY writer, CSV/file adapters, Hangfire client. |
-| `src/Web` | HTTP API, ProblemDetails, OpenAPI/Scalar, optional API key. |
-| `src/Worker` | Executable Hangfire Server, queues, concurrency, health endpoints. |
-| `src/ServiceDefaults` | OpenTelemetry and health/resilience defaults. |
-| `src/Shared` | Shared constant names. |
+| `src/backend/Domain` | Entities, enums, state machine, validation-independent business rules. |
+| `src/backend/Application` | CQRS commands/queries, streaming processor, port interfaces. |
+| `src/backend/Infrastructure` | EF Core, PostgreSQL COPY writer, CSV/file adapters, Hangfire client. |
+| `src/backend/Web` | HTTP API, ProblemDetails, OpenAPI/Scalar, optional API key. |
+| `src/backend/Worker` | Executable Hangfire Server, queues, concurrency, health endpoints. |
+| `src/backend/ServiceDefaults` | OpenTelemetry and health/resilience defaults. |
+| `src/backend/Shared` | Shared constant names. |
+| `src/clients` | Reserved for future client applications (currently empty). |
 | `tests/*` | Domain/application unit tests and real PostgreSQL/WebApplicationFactory tests. |
 | `benchmarks/*` | CSV generator and measured throughput/scaling harness. |
 
-The Hangfire **Server** is registered only in `src/Worker/Program.cs`. The API registers a Hangfire **client** through `IBackgroundJobScheduler` and never consumes jobs.
+All backend projects live under `src/backend/`; client applications will live under `src/clients/`.
+
+The Hangfire **Server** is registered only in `src/backend/Worker/Program.cs`. The API registers a Hangfire **client** through `IBackgroundJobScheduler` and never consumes jobs.
 
 ## Prerequisites
 
@@ -50,17 +53,17 @@ dotnet build HighVolumeDataImport.sln --nologo -v minimal
 export ConnectionStrings__HighVolumeDataImportDb="Host=localhost;Port=5432;Database=highvolume;Username=postgres;Password=postgres;Maximum Pool Size=20"
 
 dotnet ef database update \
-  --project src/Infrastructure/Infrastructure.csproj \
-  --startup-project src/Web/Web.csproj
+  --project src/backend/Infrastructure/Infrastructure.csproj \
+  --startup-project src/backend/Web/Web.csproj
 
-dotnet run --project src/Web         # http://localhost:5000 (API + Scalar at /scalar)
-dotnet run --project src/Worker      # http://localhost:8081 (health only)
+dotnet run --project src/backend/Web         # http://localhost:5000 (API + Scalar at /scalar)
+dotnet run --project src/backend/Worker      # http://localhost:8081 (health only)
 ```
 
 Run more workers with different concurrency/queue settings via environment variables:
 
 ```bash
-Hangfire__WorkerCount=8 Hangfire__Queues__0=imports dotnet run --project src/Worker
+Hangfire__WorkerCount=8 Hangfire__Queues__0=imports dotnet run --project src/backend/Worker
 ```
 
 ## Docker Compose
@@ -68,8 +71,8 @@ Hangfire__WorkerCount=8 Hangfire__Queues__0=imports dotnet run --project src/Wor
 ```bash
 # Apply migrations first (the apps do not implicitly migrate on startup).
 dotnet ef database update \
-  --project src/Infrastructure/Infrastructure.csproj \
-  --startup-project src/Web/Web.csproj
+  --project src/backend/Infrastructure/Infrastructure.csproj \
+  --startup-project src/backend/Web/Web.csproj
 
 docker compose up --build
 docker compose up --build --scale worker=4

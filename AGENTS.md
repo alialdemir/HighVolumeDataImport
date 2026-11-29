@@ -21,26 +21,27 @@ In the template source, files containing directives such as `#if (UseApiOnly)` a
 
 Keep dependencies pointing inward:
 
-- `src/Domain` contains entities, value objects, enums, exceptions, and domain events. It must not depend on Application, Infrastructure, or Web. Its intentional `MediatR.Contracts` dependency is documented in ADR-003.
-- `src/Application` contains use cases, validation, authorization metadata, behaviours, models, and interfaces owned by the application. It depends on Domain, never on Infrastructure or Web.
-- `src/Infrastructure` implements Application interfaces and contains EF Core persistence, identity, and external-service concerns. It may depend on Application and Shared.
-- `src/Web` is the HTTP/UI boundary and composition root. Keep endpoints thin: translate HTTP input/output and dispatch Application requests through `ISender`.
-- `src/AppHost` orchestrates the application with Aspire for local development and acceptance tests.
-- `src/ServiceDefaults` contains shared observability, health-check, service-discovery, and resilience defaults.
-- `src/Shared` contains contracts needed across orchestration boundaries. Do not move domain or application business rules here.
+- `src/backend/Domain` contains entities, value objects, enums, exceptions, and domain events. It must not depend on Application, Infrastructure, or Web. Its intentional `MediatR.Contracts` dependency is documented in ADR-003.
+- `src/backend/Application` contains use cases, validation, authorization metadata, behaviours, models, and interfaces owned by the application. It depends on Domain, never on Infrastructure or Web.
+- `src/backend/Infrastructure` implements Application interfaces and contains EF Core persistence, identity, and external-service concerns. It may depend on Application and Shared.
+- `src/backend/Web` is the HTTP API boundary and composition root. Keep endpoints thin: translate HTTP input/output and dispatch Application requests through `ISender`.
+- `src/backend/Worker` is the separate executable that hosts the Hangfire Server; the API must never register a Hangfire Server.
+- `src/backend/ServiceDefaults` contains shared observability, health-check, and resilience defaults.
+- `src/backend/Shared` contains contracts needed across orchestration boundaries. Do not move domain or application business rules here.
+- `src/clients` is reserved for future client applications (for example a React dashboard); no backend code belongs there.
 
 Before changing an architectural boundary, read the accepted records in `docs/decisions`. Add a new ADR from `ADR-000-template.md` when making a significant new architectural decision, and update `docs/decisions/README.md`.
 
 ## Application patterns
 
-- Organize use cases by feature, then by command or query, following `src/Application/TodoLists` and `src/Application/TodoItems`.
+- Organize use cases by feature, then by command or query, following `src/backend/Application/Imports` (Commands, Queries, Services, Validation).
 - Represent requests as MediatR records and keep their handlers in the same feature folder.
 - Commands change state; queries read and project state. Keep request-specific validators next to the request.
 - Use `IApplicationDbContext` directly in handlers when data access is required. Do not add a generic repository layer merely to hide EF Core; ADR-001 explicitly accepts EF Core abstractions in Application.
 - Put business invariants that belong to entities or value objects in Domain. Put use-case orchestration in Application, concrete I/O in Infrastructure, and transport concerns in Web.
 - Implement Application-owned interfaces in Infrastructure and register implementations in the relevant `DependencyInjection.cs` file.
 - Derive domain events from `BaseEvent`; they are directly publishable through MediatR as described in ADR-003.
-- Use the `ca-usecase` item template for new commands and queries when practical. From `src/Application`, for example:
+- Use the `ca-usecase` item template for new commands and queries when practical. From `src/backend/Application`, for example:
 
   ```bash
   dotnet new ca-usecase --name CreateTodoList --feature-name TodoLists --usecase-type command --return-type int
@@ -53,7 +54,7 @@ This section applies only when `.template.config` exists.
 - The root template is configured in `.template.config/template.json`; the use-case item template is under `templates/ca-use-case`.
 - Package versions that track the target framework live in `Directory.Packages.net10.0.props` and `Directory.Packages.net11.0.props`; update both when changing them.
 - Template source contains all supported alternatives at once. Generated solutions contain only the selected target framework, client framework and database provider.
-- In this repository, Angular lives in `src/Web/ClientApp` and React in `src/Web/ClientApp-React`; the React directory is renamed to `ClientApp` in generated React solutions.
+- In this repository, Angular lives in `src/backend/Web/ClientApp` and React in `src/backend/Web/ClientApp-React`; the React directory is renamed to `ClientApp` in generated React solutions.
 - Keep template condition markers balanced and in their existing comment form. When adding, removing, or renaming variant-specific files, update the include, exclude, and rename rules in `.template.config/template.json`.
 - Edit template source, not files under a temporary generated-output directory. Generated output is disposable validation data.
 - For changes to template selection or conditional files, generate and validate every affected framework/client/database combination. The full CI matrix (18 combinations) is defined in `.github/workflows/test-templates.yml`.

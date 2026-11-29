@@ -14,7 +14,7 @@ The system must process million-row CSV imports without degrading HTTP request l
 
 ## Decision
 
-`src/Worker` is a separate executable that starts Hangfire Server. `src/Web` registers only the Hangfire client (`IBackgroundJobScheduler`) and never consumes jobs. Both share PostgreSQL storage and a persistent file volume. Only the `ImportId` is sent through the queue.
+`src/backend/Worker` is a separate executable that starts Hangfire Server. `src/backend/Web` registers only the Hangfire client (`IBackgroundJobScheduler`) and never consumes jobs. Both share PostgreSQL storage and a persistent file volume. Only the `ImportId` is sent through the queue.
 
 ## Rationale
 

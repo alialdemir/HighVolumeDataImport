@@ -29,7 +29,7 @@ No Redis was added (no real requirement), and no UI project was created (bonus o
 
 ## 4. Hangfire Client / Server configuration
 
-Shared PostgreSQL storage is registered in `Infrastructure.DependencyInjection`; server registration is exclusively in `src/Worker/Program.cs`. The API enqueues a `Pending` import and persists the Hangfire JobId. An `ImportReconciliationService` recurring job (1-minute interval) requeues stale `Pending` imports if the enqueue failed after commit, so no orphaned job remains. Domain status (`ImportJob.Status`) is authoritative; Hangfire state is an execution detail.
+Shared PostgreSQL storage is registered in `Infrastructure.DependencyInjection`; server registration is exclusively in `src/backend/Worker/Program.cs`. The API enqueues a `Pending` import and persists the Hangfire JobId. An `ImportReconciliationService` recurring job (1-minute interval) requeues stale `Pending` imports if the enqueue failed after commit, so no orphaned job remains. Domain status (`ImportJob.Status`) is authoritative; Hangfire state is an execution detail.
 
 ## 5. Queue and concurrency approach
 
@@ -120,7 +120,7 @@ See section 6. 1→8 workers raised aggregate throughput from 15,510 to 50,175 r
 
 ## 16. Docker and CI/CD status
 
-- `docker build` succeeded for both `src/Web/Dockerfile` (API image) and `src/Worker/Dockerfile` (Worker image).
+- `docker build` succeeded for both `src/backend/Web/Dockerfile` (API image) and `src/backend/Worker/Dockerfile` (Worker image).
 - `docker compose config` valid; full stack (postgres + api + worker) started successfully. Migrations applied, all four health endpoints returned 200.
 - Live end-to-end check in Compose: uploaded a generated 100-row CSV → `202 Accepted` → Worker processed to `Completed` in 0.31 s with `successfulRecords=100`, `failedRecords=0`, `duplicateRecords=0`; `GET /api/customers` returned 100 rows; error export returned `200 text/csv`. Stack was then removed with `docker compose down -v`.
 - GitHub Actions `ci.yml`: restore, build, all tests with coverage, test-artifact upload, and separate API/Worker Docker builds. **Verified remotely**: run [46201033909](https://github.com/alialdemir/HighVolumeDataImport/actions/runs/46201033909) completed with `success` on all three jobs (`build-and-test`, `docker (api)`, `docker (worker)`), and the runner logs show the same 46/51/15/10 test results as locally.
@@ -128,7 +128,7 @@ See section 6. 1→8 workers raised aggregate throughput from 15,510 to 50,175 r
 
 ## 17. Git commit history
 
-14 meaningful commits (`git log --oneline`):
+16 meaningful commits at the time of writing (`git log --oneline`):
 
 ```text
 96ab24f chore: initialize clean architecture solution
@@ -145,7 +145,11 @@ c76db5a test: cover application handlers and streaming processor
 78c3f8d docs: restore source prompt file and scope readme.md ignore to root
 fb07094 perf: isolate benchmark keys per worker and sample live working set
 e366796 docs: record measured benchmark and coverage results
+22482a9 docs: add final measured delivery report
+bf073a2 ci: remove unusable codeql workflow and record verified pipeline results
 ```
+
+A subsequent refactor moves all backend projects under `src/backend/` and adds `src/clients/` for future client applications.
 
 Remote: `https://github.com/alialdemir/HighVolumeDataImport.git` (private).
 

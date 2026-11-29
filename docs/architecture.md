@@ -20,10 +20,10 @@ Tests ┘                      └───────────────�
 
 | Host | Project | Hangfire role | Long-running CSV work |
 | --- | --- | --- | --- |
-| API | `src/Web` | Client (`IBackgroundJobScheduler`) only | No |
-| Worker | `src/Worker` | Server (consumer) only | Yes |
+| API | `src/backend/Web` | Client (`IBackgroundJobScheduler`) only | No |
+| Worker | `src/backend/Worker` | Server (consumer) only | Yes |
 
-`AddInfrastructureServices()` registers the shared storage/client. `AddHangfireServer()` is called exclusively from `src/Worker/Program.cs`. This is verified by `ApiHost_DoesNotRegisterHangfireServer` in the Web integration tests.
+`AddInfrastructureServices()` registers the shared storage/client. `AddHangfireServer()` is called exclusively from `src/backend/Worker/Program.cs`. This is verified by `ApiHost_DoesNotRegisterHangfireServer` in the Web integration tests.
 
 Both hosts connect to the same PostgreSQL database for domain data and the Hangfire schema, and to the same persistent `ImportStorage:BasePath` volume for CSV files. Only the `ImportId` is passed as the Hangfire job argument — never file bytes.
 
