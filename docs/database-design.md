@@ -57,3 +57,24 @@ dotnet ef database update \
 ```
 
 Integration tests call `Database.MigrateAsync()` against a disposable Testcontainers PostgreSQL instance, so no migration is faked with an in-memory provider.
+
+## Local connection (VS Code / psql)
+
+The Aspire AppHost pins both the host port and the credentials so external tools see the same database as the API, Worker and MigrationService:
+
+| Setting | Value |
+| --- | --- |
+| Host | `localhost` |
+| Port | `5432` |
+| Database | `HighVolumeDataImportDb` |
+| User | `postgres` |
+| Password | `postgres` |
+| SSL | disabled (the local container has no TLS configured) |
+
+In a VS Code PostgreSQL extension use those values directly and turn **SSL off**; `sslmode=require` will be rejected by the server. The equivalent CLI check is:
+
+```bash
+PGPASSWORD=postgres psql -h localhost -p 5432 -U postgres -d HighVolumeDataImportDb -c 'select 1'
+```
+
+The credentials are declared as Aspire parameters in `src/backend/AppHost/AppHost.cs`. They are local-development defaults only; production must supply real secrets. The data lives in the `highvolume-aspire-data` Docker volume, so the role password is persisted with the cluster — keep the AppHost parameter and the stored role password in sync when resetting the volume.

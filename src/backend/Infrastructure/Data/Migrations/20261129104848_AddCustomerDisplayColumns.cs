@@ -10,28 +10,13 @@ namespace HighVolumeDataImport.Infrastructure.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<string>(
-                name: "display_email",
-                table: "customers",
-                type: "character varying(300)",
-                maxLength: 300,
-                nullable: false,
-                defaultValue: "");
-
-            migrationBuilder.AddColumn<string>(
-                name: "display_national_id",
-                table: "customers",
-                type: "character varying(11)",
-                maxLength: 11,
-                nullable: false,
-                defaultValue: "");
-
-            migrationBuilder.AddColumn<string>(
-                name: "display_phone",
-                table: "customers",
-                type: "character varying(20)",
-                maxLength: 20,
-                nullable: true);
+            // IF NOT EXISTS keeps this migration replayable when a previous run added the
+            // columns but did not record the migration in __EFMigrationsHistory.
+            migrationBuilder.Sql("""
+                ALTER TABLE customers ADD COLUMN IF NOT EXISTS display_email character varying(300) NOT NULL DEFAULT '';
+                ALTER TABLE customers ADD COLUMN IF NOT EXISTS display_national_id character varying(11) NOT NULL DEFAULT '';
+                ALTER TABLE customers ADD COLUMN IF NOT EXISTS display_phone character varying(20) NULL;
+                """);
 
             // Existing rows were written before display values were persisted, so derive them once.
             migrationBuilder.Sql("""
@@ -65,17 +50,11 @@ namespace HighVolumeDataImport.Infrastructure.Data.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "display_email",
-                table: "customers");
-
-            migrationBuilder.DropColumn(
-                name: "display_national_id",
-                table: "customers");
-
-            migrationBuilder.DropColumn(
-                name: "display_phone",
-                table: "customers");
+            migrationBuilder.Sql("""
+                ALTER TABLE customers DROP COLUMN IF EXISTS display_email;
+                ALTER TABLE customers DROP COLUMN IF EXISTS display_national_id;
+                ALTER TABLE customers DROP COLUMN IF EXISTS display_phone;
+                """);
         }
     }
 }

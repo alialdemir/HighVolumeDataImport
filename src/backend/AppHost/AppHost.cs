@@ -1,9 +1,14 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
+// Fixed local credentials and port let VS Code's database extension (and psql)
+// connect to the same database the Aspire projects use.
+var postgresUser = builder.AddParameter("postgres-user", "postgres");
+var postgresPassword = builder.AddParameter("postgres-password", "postgres", secret: true);
+
 // Pin the cached image: the Aspire default is PostgreSQL 18, which cannot be
 // pulled in this environment. Keep the tag before WithDataVolume so the data
 // directory layout matches docker-compose.yml.
-var postgres = builder.AddPostgres("postgres")
+var postgres = builder.AddPostgres("postgres", postgresUser, postgresPassword, 5432)
     .WithImageTag("16-alpine")
     .WithDataVolume("highvolume-aspire-data");
 
