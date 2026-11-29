@@ -157,7 +157,7 @@ e366796 docs: record measured benchmark and coverage results
 bf073a2 ci: remove unusable codeql workflow and record verified pipeline results
 ```
 
-A subsequent refactor moves all backend projects under `src/backend/` and adds `src/clients/` for future client applications.
+A subsequent refactor moves all backend projects under `src/backend/` and adds `src/clients/` for future client applications. A later change adds the Aspire AppHost, one-shot migration service, dynamic ports, and VS Code debug configuration.
 
 Remote: `https://github.com/alialdemir/HighVolumeDataImport.git` (private).
 
