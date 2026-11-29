@@ -146,7 +146,7 @@ describe('API environment', () => {
     try {
       delete process.env.NEXT_PUBLIC_API_URL
       delete process.env.EXPO_PUBLIC_API_URL
-      expect(getApiEnvironment().baseUrl).toBe('http://localhost:5145')
+      expect(getApiEnvironment().baseUrl).toBe('http://localhost:64430')
 
       process.env.EXPO_PUBLIC_API_URL = 'http://192.168.1.10:5145'
       expect(getApiEnvironment().baseUrl).toBe('http://192.168.1.10:5145')

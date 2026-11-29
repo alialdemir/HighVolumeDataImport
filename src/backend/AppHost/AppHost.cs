@@ -17,9 +17,9 @@ var uploadRoot = Path.GetFullPath(Path.Combine(
     builder.AppHostDirectory, "..", "..", "artifacts", "aspire-uploads"));
 Directory.CreateDirectory(uploadRoot);
 
-// launchProfileName: null is deliberate: project launchSettings.json files
-// define fixed ports for standalone `dotnet run`. Aspire allocates dynamic
-// ports instead, so two AppHost sessions cannot collide on 5145/8081.
+// launchProfileName: null lets the AppHost own the endpoint configuration.
+// The dashboard and its internal endpoints are pinned in Properties/launchSettings.json;
+// pin the Web host port here so the API URL is stable across restarts.
 var migrations = builder.AddProject<Projects.HighVolumeDataImport_MigrationService>(
         "migrations", launchProfileName: null)
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
@@ -28,7 +28,7 @@ var migrations = builder.AddProject<Projects.HighVolumeDataImport_MigrationServi
     .WaitFor(database);
 
 builder.AddProject<Projects.Web>("web", launchProfileName: null)
-    .WithHttpEndpoint(name: "http")
+    .WithHttpEndpoint(name: "http", port: 64430)
     .WithHttpHealthCheck("/health")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
     .WithEnvironment("DOTNET_ENVIRONMENT", "Development")

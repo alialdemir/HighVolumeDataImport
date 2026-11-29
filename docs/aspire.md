@@ -6,16 +6,20 @@ containerized PostgreSQL instance:
 
 | Aspire resource | Implementation | Endpoint |
 | --- | --- | --- |
+| dashboard | Aspire dashboard | `http://localhost:15888` |
 | `postgres` | PostgreSQL 16 (`postgres:16-alpine`) with the `highvolume-aspire-data` volume | dynamic (dashboard) |
 | `migrations` | `src/backend/MigrationService`, one-shot EF Core migration runner | none |
-| `web` | `src/backend/Web` API | dynamic (dashboard; Scalar at `/scalar`) |
+| `web` | `src/backend/Web` API | `http://localhost:64430` (Scalar at `/scalar`) |
 | `worker` | `src/backend/Worker` Hangfire Server | dynamic (dashboard; `/health`) |
 
-All endpoints are allocated dynamically by Aspire. The dashboard prints the
-live Web and Worker URLs, so two AppHost sessions (for example a CLI run and an
-F5 debug run) cannot collide on fixed ports. The PostgreSQL image is pinned to
-the same `16-alpine` tag used by `docker-compose.yml`; no registry pull is
-needed when that image is already cached locally.
+The dashboard address and its internal OTLP/resource-service endpoints are fixed
+in `src/backend/AppHost/Properties/launchSettings.json`; the Web host port is
+fixed with `WithHttpEndpoint(port: 64430)` in `AppHost.cs`. PostgreSQL and the
+Worker still get dynamic host ports from Aspire. Run only one AppHost session at
+a time (and stop any standalone Web instance or Compose stack first), because
+the pinned Web port cannot be shared. The PostgreSQL image is pinned to the same
+`16-alpine` tag used by `docker-compose.yml`; no registry pull is needed when
+that image is already cached locally.
 
 `web` and `worker` both call `WaitForCompletion(migrations)`, so the database
 schema exists before any upload or job can be processed. Both receive the
@@ -41,9 +45,9 @@ dotnet run --project src/backend/AppHost/HighVolumeDataImport.AppHost.csproj \
   --launch-profile http
 ```
 
-Open the dashboard URL printed in the terminal. Wait until `migrations` shows
-**Finished** and `web`/`worker` are healthy, then copy the Web and Worker URLs
-from the dashboard resource table.
+Open `http://localhost:15888` (also printed in the terminal). Wait until
+`migrations` shows **Finished** and `web`/`worker` are healthy. The API is always
+at `http://localhost:64430`; copy only the Worker URL from the dashboard.
 
 ## Run/debug from VS Code
 
@@ -56,13 +60,17 @@ from the dashboard resource table.
 
 The launch configuration uses the `http` profile with
 `ASPIRE_ALLOW_UNSECURED_TRANSPORT=true`, so no HTTPS developer certificate is
-required for local debugging. The AppHost and dashboard also use dynamic ports.
+required for local debugging. That profile also pins the dashboard to
+`http://localhost:15888` and its internal endpoints to ports 15889–15891.
 
 ## Smoke test
 
-Substitute the Web and Worker URLs shown in the dashboard:
+The Web URL is fixed; the Worker URL comes from the dashboard:
 
 ```bash
+WEB_URL=http://localhost:64430
+WORKER_URL=<URL shown for worker in the dashboard>
+
 curl "$WEB_URL/health"
 curl "$WORKER_URL/health"
 
@@ -71,9 +79,9 @@ curl "$WEB_URL/api/imports/{importId}/summary"
 ```
 
 Standalone `dotnet run --project src/backend/Web` and
-`dotnet run --project src/backend/Worker` still use the fixed development ports
-`5145` and `8081` from their own launch profiles. Those profiles are ignored by
-the AppHost, which is why Aspire runs are conflict-free.
+`dotnet run --project src/backend/Worker` use ports `64430` and `8081` from their
+own launch profiles. The AppHost bypasses those profiles but pins Web to the same
+`64430`, so stop the Aspire session before starting Web standalone.
 
 ## Relationship to Docker Compose
 

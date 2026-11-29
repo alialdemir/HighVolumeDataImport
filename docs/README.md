@@ -52,10 +52,11 @@ aspire run
 # or: dotnet run --project src/backend/AppHost/HighVolumeDataImport.AppHost.csproj --launch-profile http
 ```
 
-Aspire starts PostgreSQL, applies migrations, then starts the API and Worker
-with dynamic ports shown in the Aspire dashboard. VS Code users can press F5
-with the committed **Aspire AppHost (http)** configuration. See
-[docs/aspire.md](aspire.md) for resource details and the dashboard workflow.
+Aspire starts PostgreSQL, applies migrations, then starts the API at
+`http://localhost:64430` and the Worker (URL shown in the dashboard). The
+dashboard opens at `http://localhost:15888`. VS Code users can press F5 with the
+committed **Aspire AppHost (http)** configuration. See [docs/aspire.md](aspire.md)
+for resource details and the dashboard workflow.
 
 ## Local development (without Aspire or Docker Compose)
 
@@ -70,7 +71,7 @@ dotnet ef database update \
   --project src/backend/Infrastructure/Infrastructure.csproj \
   --startup-project src/backend/Web/Web.csproj
 
-dotnet run --project src/backend/Web         # http://localhost:5145 (API + Scalar at /scalar)
+dotnet run --project src/backend/Web         # http://localhost:64430 (API + Scalar at /scalar)
 dotnet run --project src/backend/Worker      # http://localhost:8081 (health only)
 ```
 

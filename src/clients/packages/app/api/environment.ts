@@ -1,6 +1,6 @@
 import { ApiClient } from './client'
 
-const DEFAULT_API_URL = 'http://localhost:5145'
+const DEFAULT_API_URL = 'http://localhost:64430'
 
 export function getApiEnvironment(): { baseUrl: string; apiKey?: string } {
   const baseUrl =

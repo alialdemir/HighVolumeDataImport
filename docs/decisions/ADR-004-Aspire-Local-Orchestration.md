@@ -20,7 +20,7 @@ Add `src/backend/AppHost` using `Aspire.AppHost.Sdk/13.6.5`. The AppHost registe
 2. `src/backend/MigrationService`, a one-shot EF Core migration executable;
 3. `src/backend/Web` and `src/backend/Worker`, both waiting for migration completion.
 
-The database connection string and a shared `artifacts/aspire-uploads` path are injected by the AppHost. The PostgreSQL image is pinned to `16-alpine` (the Compose version) instead of Aspire's default PostgreSQL 18 tag, so startup does not depend on a registry pull. Project launch profiles are deliberately bypassed with `launchProfileName: null`; Aspire allocates dynamic Web/Worker ports and publishes them in the dashboard, avoiding collisions between concurrent sessions. VS Code launch/task settings start the AppHost through the committed `http` launch profile. `docker compose` remains the deployment-shaped path and is not replaced.
+The database connection string and a shared `artifacts/aspire-uploads` path are injected by the AppHost. The PostgreSQL image is pinned to `16-alpine` (the Compose version) instead of Aspire's default PostgreSQL 18 tag, so startup does not depend on a registry pull. Project launch profiles are deliberately bypassed with `launchProfileName: null`. The dashboard address and its internal OTLP/resource-service endpoints are fixed in the AppHost `http` launch profile, and the Web host port is fixed to `64430` with `WithHttpEndpoint`; PostgreSQL and Worker keep dynamic host ports published in the dashboard. VS Code launch/task settings start the AppHost through that same `http` profile. `docker compose` remains the deployment-shaped path and is not replaced.
 
 ## Rationale
 
@@ -36,10 +36,10 @@ Alternatives considered: relying only on `docker compose` (manual migrations, no
 **Easier:**
 - `aspire run` or F5 starts everything with matching configuration.
 - Migration failures surface as a failed resource before API/Worker start.
-- Dynamic ports prevent conflicts with standalone runs or a second AppHost session.
+- The API URL is stable (`http://localhost:64430`) for clients and smoke tests.
 - The pinned PostgreSQL image matches Compose and works with a pre-populated local Docker cache.
 
 **Harder:**
-- Developers read Web/Worker URLs from the dashboard instead of relying on fixed ports.
+- Only one AppHost session (and no standalone Web instance on `64430`) can run at a time.
 - Developers need Docker and an Aspire CLI compatible with 13.6.5.
 - AppHost pins a patched Aspire 13 SDK; upgrading to a new major requires updating the CLI and launch settings together.
