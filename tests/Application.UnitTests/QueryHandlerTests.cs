@@ -146,7 +146,22 @@ public class QueryHandlerTests
             .Handle(new GetCustomersQuery(1, 50, null, null), CancellationToken.None);
 
         result.Items.Single().CustomerId.ShouldBe("CUST-1");
-        result.Items.Single().Email.ShouldBe("A@Example.com");
+        result.Items.Single().Email.ShouldBe("A***@Example.com");
+        result.Items.Single().Phone.ShouldBeNull();
+    }
+
+    [Test]
+    public async Task GetCustomers_MasksPhoneInDto()
+    {
+        var customer = CreateCustomer("CUST-PHONE", "+905551234567");
+        var repository = new Mock<IImportRepository>();
+        repository.Setup(r => r.ListCustomersAsync(1, 50, null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PaginatedResult<Customer>([customer], 1, 1, 50));
+
+        var result = await new GetCustomersQueryHandler(repository.Object)
+            .Handle(new GetCustomersQuery(1, 50, null, null), CancellationToken.None);
+
+        result.Items.Single().Phone.ShouldBe("+90••••••••67");
     }
 
     [Test]
@@ -174,14 +189,14 @@ public class QueryHandlerTests
                 .Handle(new GetCustomerByIdQuery("MISSING"), CancellationToken.None));
     }
 
-    private static Customer CreateCustomer(string customerId) => Customer.Create(
+    private static Customer CreateCustomer(string customerId, string? phone = null) => Customer.Create(
         customerId,
         "Ayşe",
         "Yılmaz",
         TestSupport.ValidNationalId(42),
         "A@Example.com",
         "a@example.com",
-        null,
+        phone,
         new DateOnly(1990, 1, 1),
         new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
         Guid.NewGuid(),

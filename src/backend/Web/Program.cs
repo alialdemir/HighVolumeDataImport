@@ -1,3 +1,4 @@
+using Hangfire;
 using HighVolumeDataImport.Infrastructure.Data;
 using HighVolumeDataImport.Web.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -36,6 +37,12 @@ app.Use(async (context, next) =>
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
 app.UseCors();
+
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = [new HangfireDashboardAuthorizationFilter(builder.Configuration)],
+    DisplayStorageConnectionString = false,
+});
 
 app.MapOpenApi();
 app.MapScalarApiReference();

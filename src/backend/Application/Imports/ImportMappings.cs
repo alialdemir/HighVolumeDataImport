@@ -77,9 +77,29 @@ public static class ImportMappings
         customer.FirstName,
         customer.LastName,
         customer.NationalId,
-        customer.Email,
-        customer.Phone,
+        MaskEmail(customer.Email),
+        MaskPhone(customer.Phone),
         customer.BirthDate,
         customer.CreatedDate,
         customer.ImportedAt);
+
+    private static string MaskEmail(string email)
+    {
+        var at = email.IndexOf('@');
+        if (at <= 0) return "***";
+
+        var local = email[..at];
+        var visible = local.Length == 1 ? local : local[..2];
+        return $"{visible}***{email[at..]}";
+    }
+
+    private static string? MaskPhone(string? phone)
+    {
+        if (string.IsNullOrWhiteSpace(phone)) return null;
+
+        var value = phone.Trim();
+        if (value.Length <= 5) return new string('•', value.Length);
+
+        return $"{value[..3]}{new string('•', value.Length - 5)}{value[^2..]}";
+    }
 }

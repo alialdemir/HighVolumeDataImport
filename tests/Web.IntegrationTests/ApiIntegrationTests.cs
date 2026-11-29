@@ -283,6 +283,19 @@ public sealed class ApiIntegrationTests : WebIntegrationTestBase
     }
 
     [Test]
+    public async Task HangfireDashboard_IsReachableForLocalRequests()
+    {
+        using var factory = CreateApiFactory();
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/hangfire");
+        var body = await response.Content.ReadAsStringAsync();
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, body);
+        body.ShouldContain("Hangfire");
+    }
+
+    [Test]
     public async Task Worker_ProcessesQueuedImportEndToEnd()
     {
         Guid importId;

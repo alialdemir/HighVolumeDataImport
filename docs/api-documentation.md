@@ -1,6 +1,6 @@
 # API documentation
 
-Interactive OpenAPI UI is available at `/scalar` and the document at `/openapi/v1.json` when the API is running.
+Interactive OpenAPI UI is available at `/scalar` and the document at `/openapi/v1.json` when the API is running. The Hangfire dashboard is at `/hangfire`; local loopback requests can browse it, and proxied/non-local requests need the configured `Security:ApiKey` in `X-Api-Key`. The Web host remains a Hangfire client only — jobs are executed by the Worker.
 
 ## Conventions
 
@@ -76,6 +76,8 @@ Query: `page`, `pageSize`, optional `importJobId`.
 ### `GET /api/customers/{customerId}`
 
 Looks up by business `CustomerId` (not the numeric surrogate id). `404` when unknown.
+
+Customer responses mask sensitive contact fields: `Email` keeps only the first local-part character(s) (`as***@example.com`) and `Phone` keeps the first three and last two characters (`+90••••••••67`). Search still runs against the stored unmasked values.
 
 ## Health
 
