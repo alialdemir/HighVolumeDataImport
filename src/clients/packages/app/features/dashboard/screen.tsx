@@ -6,10 +6,12 @@ import { useImportStats, useImports } from '../../api/hooks'
 import { ErrorView, LoadingView } from '../../components/StateViews'
 import { MetricCard } from '../../components/MetricCard'
 import { StatusBadge } from '../../components/StatusBadge'
+import { useIsMobile } from '../../components/datagrid/useIsMobile'
 import { formatDateTime, formatNumber } from '../../lib/format'
 
 export function DashboardScreen() {
   const router = useAppRouter()
+  const isMobile = useIsMobile()
   const statsQuery = useImportStats()
   const importsQuery = useImports({ page: 1, pageSize: 5 })
 
@@ -45,24 +47,28 @@ export function DashboardScreen() {
       </XStack>
 
       <XStack
-        gap="$3"
+        gap={isMobile ? '$2' : '$3'}
         flexWrap="wrap"
       >
         <MetricCard
+          compact={isMobile}
           label="Toplam import"
           value={formatNumber(stats.totalImports)}
         />
         <MetricCard
+          compact={isMobile}
           label="Tamamlanan"
           value={formatNumber(stats.completedImports)}
           color="$green10"
         />
         <MetricCard
+          compact={isMobile}
           label="Devam eden"
           value={formatNumber(stats.activeImports)}
           color="$blue10"
         />
         <MetricCard
+          compact={isMobile}
           label="Başarısız"
           value={formatNumber(stats.failedImports)}
           color="$red10"
@@ -70,59 +76,38 @@ export function DashboardScreen() {
       </XStack>
 
       <XStack
-        gap="$3"
+        gap={isMobile ? '$2' : '$3'}
         flexWrap="wrap"
       >
         <MetricCard
+          compact={isMobile}
           label="Toplam kayıt"
           value={formatNumber(stats.totalRecords)}
         />
         <MetricCard
+          compact={isMobile}
           label="İşlenen kayıt"
           value={formatNumber(stats.processedRecords)}
         />
         <MetricCard
+          compact={isMobile}
           label="Başarılı kayıt"
           value={formatNumber(stats.successfulRecords)}
           color="$green10"
         />
         <MetricCard
+          compact={isMobile}
           label="Hatalı kayıt"
           value={formatNumber(stats.failedRecords)}
           color="$red10"
         />
         <MetricCard
+          compact={isMobile}
           label="Duplicate kayıt"
           value={formatNumber(stats.duplicateRecords)}
           color="$orange10"
         />
       </XStack>
-
-      <Card
-        borderWidth={1}
-        borderColor="$borderColor"
-        p="$4"
-        gap="$3"
-      >
-        <YStack gap="$1">
-          <H3 size="$5">Genel import istatistikleri</H3>
-          <Paragraph
-            size="$2"
-            color="$color10"
-          >
-            İşlenen kayıtların %{successRate}'i başarıyla aktarıldı. Kısmen tamamlanan{' '}
-            {formatNumber(stats.partiallyCompletedImports)}, iptal edilen{' '}
-            {formatNumber(stats.cancelledImports)} işlem var.
-          </Paragraph>
-        </YStack>
-        <Separator />
-        <Paragraph
-          size="$2"
-          color="$color10"
-        >
-          Veriler gerçek API yanıtlarından hesaplanır; örnek veya sabit istatistik kullanılmaz.
-        </Paragraph>
-      </Card>
 
       <YStack gap="$3">
         <H3 size="$5">Son import işlemleri</H3>

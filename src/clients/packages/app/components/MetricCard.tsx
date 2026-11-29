@@ -6,30 +6,33 @@ export function MetricCard({
   value,
   hint,
   color = '$color12',
+  compact = false,
 }: {
   label: string
   value: ReactNode
   hint?: string
   color?: NonNullable<ComponentProps<typeof H3>['color']>
+  compact?: boolean
 }) {
   return (
     <Card
       elevation={1}
-      p="$4"
-      flex={1}
-      minWidth={168}
+      p={compact ? '$2' : '$4'}
+      flex={compact ? undefined : 1}
+      width={compact ? '45%' : undefined}
+      minWidth={compact ? 0 : 168}
       borderWidth={1}
       borderColor="$borderColor"
     >
-      <YStack gap="$2">
+      <YStack gap={compact ? '$1' : '$2'}>
         <Paragraph
-          size="$2"
+          size={compact ? '$1' : '$2'}
           color="$color10"
         >
           {label}
         </Paragraph>
         <H3
-          size="$7"
+          size={compact ? '$5' : '$7'}
           color={color}
         >
           {value}

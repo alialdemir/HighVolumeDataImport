@@ -235,27 +235,11 @@ export function AdminShell({
         flex={1}
         minWidth={0}
       >
-        <YStack
-          px="$5"
-          pt="$5"
-          pb="$3"
-          gap="$1"
-        >
-          <H2 size="$7">{title}</H2>
-          {subtitle ? (
-            <Paragraph
-              color="$color10"
-              size="$3"
-            >
-              {subtitle}
-            </Paragraph>
-          ) : null}
-        </YStack>
-
         {isMobile && (
           <XStack
             px="$4"
-            pb="$2"
+            pt="$2"
+            pb="$1"
             items="center"
             gap="$3"
           >
@@ -276,6 +260,23 @@ export function AdminShell({
             <BrandMark compact />
           </XStack>
         )}
+
+        <YStack
+          px="$5"
+          pt={isMobile ? '$2' : '$5'}
+          pb="$3"
+          gap="$1"
+        >
+          <H2 size="$7">{title}</H2>
+          {subtitle ? (
+            <Paragraph
+              color="$color10"
+              size="$3"
+            >
+              {subtitle}
+            </Paragraph>
+          ) : null}
+        </YStack>
 
         <ScrollView
           flex={1}
