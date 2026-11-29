@@ -16,11 +16,13 @@ import {
   FileUp,
   History,
   LayoutDashboard,
+  Menu,
   Sparkles,
   UsersRound,
+  X,
 } from '@tamagui/lucide-icons'
 import { usePathname, useRouter } from 'solito/navigation'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Platform } from 'react-native'
 
 const NAV_ITEMS = [
@@ -148,11 +150,17 @@ export function AdminShell({
   const pathname = usePathname() ?? ''
   const web = Platform.OS === 'web'
   const isMobile = useIsMobile()
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [pathname])
 
   return (
     <XStack
       flex={1}
       minHeight="100%"
+      position="relative"
       bg="$background"
     >
       {web && !isMobile && (
@@ -244,50 +252,29 @@ export function AdminShell({
         </YStack>
 
         {isMobile && (
-          <YStack gap="$3">
-            <XStack px="$4">
-              <BrandMark compact />
-            </XStack>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              px="$4"
-              pb="$2"
-            >
-              <XStack gap="$2">
-                {NAV_ITEMS.map((item) => (
-                  <Button
-                    key={item.route}
-                    size="$3"
-                    bg={isRouteActive(item.route, pathname) ? '$green10' : '$color2'}
-                    borderWidth={0}
-                    onPress={() => router.push(item.route)}
-                  >
-                    <XStack
-                      items="center"
-                      gap="$2"
-                    >
-                      {(() => {
-                        const Icon = item.icon
-                        return (
-                          <Icon
-                            size={16}
-                            color={isRouteActive(item.route, pathname) ? '#fff' : '$color10'}
-                          />
-                        )
-                      })()}
-                      <SizableText
-                        color={isRouteActive(item.route, pathname) ? '#fff' : '$color12'}
-                        fontWeight="700"
-                      >
-                        {item.label}
-                      </SizableText>
-                    </XStack>
-                  </Button>
-                ))}
-              </XStack>
-            </ScrollView>
-          </YStack>
+          <XStack
+            px="$4"
+            pb="$2"
+            items="center"
+            justify="space-between"
+            gap="$3"
+          >
+            <BrandMark compact />
+            <Button
+              size="$3"
+              variant="outlined"
+              borderWidth={1}
+              borderColor="$borderColor"
+              aria-label="Menüyü aç"
+              icon={
+                <Menu
+                  size={20}
+                  color="$color11"
+                />
+              }
+              onPress={() => setMenuOpen(true)}
+            />
+          </XStack>
         )}
 
         <ScrollView
@@ -299,6 +286,108 @@ export function AdminShell({
           {children}
         </ScrollView>
       </YStack>
+
+      {isMobile && menuOpen ? (
+        <XStack
+          position="absolute"
+          top={0}
+          right={0}
+          bottom={0}
+          left={0}
+          zIndex={100}
+        >
+          <YStack
+            width={272}
+            flexShrink={0}
+            p="$4"
+            gap="$2"
+            borderRightWidth={1}
+            borderColor="$borderColor"
+            bg="$color1"
+            elevation="$4"
+          >
+            <XStack
+              items="center"
+              justify="space-between"
+              gap="$2"
+              pb="$6"
+            >
+              <BrandMark />
+              <Button
+                size="$3"
+                circular
+                chromeless
+                aria-label="Menüyü kapat"
+                icon={
+                  <X
+                    size={18}
+                    color="$color11"
+                  />
+                }
+                onPress={() => setMenuOpen(false)}
+              />
+            </XStack>
+
+            <SizableText
+              px="$3"
+              pb="$2"
+              size="$1"
+              fontWeight="700"
+              color="$color10"
+            >
+              MENÜ
+            </SizableText>
+
+            {NAV_ITEMS.map((item) => (
+              <NavButton
+                key={item.route}
+                item={item}
+                active={isRouteActive(item.route, pathname)}
+                onPress={() => {
+                  setMenuOpen(false)
+                  router.push(item.route)
+                }}
+              />
+            ))}
+
+            <YStack flex={1} />
+
+            <YStack
+              gap="$2"
+              p="$3"
+              bg="$color2"
+              borderWidth={1}
+              borderColor="$borderColor"
+              borderRadius="$4"
+            >
+              <XStack
+                items="center"
+                gap="$2"
+              >
+                <Sparkles
+                  size={16}
+                  color="$green10"
+                />
+                <SizableText
+                  size="$2"
+                  fontWeight="700"
+                  color="$color10"
+                >
+                  Görünüm
+                </SizableText>
+              </XStack>
+              <SwitchThemeButton />
+            </YStack>
+          </YStack>
+
+          <YStack
+            flex={1}
+            bg="$color12"
+            opacity={0.45}
+            onPress={() => setMenuOpen(false)}
+          />
+        </XStack>
+      ) : null}
     </XStack>
   )
 }
