@@ -1,7 +1,7 @@
 'use client'
 
-import { Card, Separator, SizableText, YStack } from '@my/ui'
-import { Eye } from '@tamagui/lucide-icons'
+import { Button, Dialog, SizableText, XStack, YStack } from '@my/ui'
+import { Eye, X } from '@tamagui/lucide-icons'
 import { useEffect, useState } from 'react'
 import type { Customer } from '../../api/types'
 import { useCustomer, useCustomers } from '../../api/hooks'
@@ -135,34 +135,83 @@ export function CustomersScreen({ initialSearch = '' }: { initialSearch?: string
 
   return (
     <YStack gap="$4">
-      {selectedId ? (
-        <Card
-          borderWidth={1}
-          borderColor="$borderColor"
-          p="$4"
-          gap="$2"
-        >
-          <SizableText fontWeight="700">Müşteri detayı</SizableText>
-          <Separator />
-          {detail.isPending ? <SizableText size="$2">Yükleniyor…</SizableText> : null}
-          {detail.isError ? <ErrorView error={detail.error} /> : null}
-          {detail.data ? (
-            <YStack gap="$1">
-              <SizableText>
-                {detail.data.firstName} {detail.data.lastName}
-              </SizableText>
-              <SizableText size="$2">Customer ID: {detail.data.customerId}</SizableText>
-              <SizableText size="$2">E-posta: {detail.data.email}</SizableText>
-              <SizableText size="$2">Telefon: {detail.data.phone ?? '—'}</SizableText>
-              <SizableText size="$2">
-                T.C. Kimlik: {maskNationalId(detail.data.nationalId)}
-              </SizableText>
-              <SizableText size="$2">Doğum tarihi: {detail.data.birthDate ?? '—'}</SizableText>
-              <SizableText size="$2">Kayıt: {formatDateTime(detail.data.createdDate)}</SizableText>
+      <Dialog
+        open={Boolean(selectedId)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedId(null)
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay bg="$shadow4" />
+          <Dialog.Content
+            borderWidth={1}
+            borderColor="$borderColor"
+            bg="$color2"
+            p="$5"
+            gap="$4"
+            maxWidth={420}
+          >
+            <XStack
+              items="center"
+              justify="space-between"
+              gap="$3"
+            >
+              <Dialog.Title>Müşteri detayı</Dialog.Title>
+              <Dialog.Close asChild>
+                <Button
+                  size="$3"
+                  circular
+                  chromeless
+                  aria-label="Detayı kapat"
+                  icon={
+                    <X
+                      size={18}
+                      color="$color11"
+                    />
+                  }
+                />
+              </Dialog.Close>
+            </XStack>
+
+            <Dialog.Description>
+              {selectedId ? `Customer ID: ${selectedId}` : null}
+            </Dialog.Description>
+
+            <YStack
+              borderTopWidth={1}
+              borderColor="$borderColor"
+              pt="$3"
+              gap="$2"
+            >
+              {detail.isPending ? <SizableText size="$2">Yükleniyor…</SizableText> : null}
+              {detail.isError ? <ErrorView error={detail.error} /> : null}
+              {detail.data ? (
+                <YStack gap="$1">
+                  <SizableText fontWeight="700">
+                    {detail.data.firstName} {detail.data.lastName}
+                  </SizableText>
+                  <SizableText size="$2">Customer ID: {detail.data.customerId}</SizableText>
+                  <SizableText size="$2">E-posta: {detail.data.email}</SizableText>
+                  <SizableText size="$2">Telefon: {detail.data.phone ?? '—'}</SizableText>
+                  <SizableText size="$2">
+                    T.C. Kimlik: {maskNationalId(detail.data.nationalId)}
+                  </SizableText>
+                  <SizableText size="$2">Doğum tarihi: {detail.data.birthDate ?? '—'}</SizableText>
+                  <SizableText size="$2">
+                    Kayıt: {formatDateTime(detail.data.createdDate)}
+                  </SizableText>
+                </YStack>
+              ) : null}
             </YStack>
-          ) : null}
-        </Card>
-      ) : null}
+
+            <XStack justify="flex-end">
+              <Dialog.Close asChild>
+                <Button variant="outlined">Kapat</Button>
+              </Dialog.Close>
+            </XStack>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog>
 
       {searchError ? (
         <SizableText
