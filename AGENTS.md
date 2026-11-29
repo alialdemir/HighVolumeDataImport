@@ -26,6 +26,8 @@ Keep dependencies pointing inward:
 - `src/backend/Infrastructure` implements Application interfaces and contains EF Core persistence, identity, and external-service concerns. It may depend on Application and Shared.
 - `src/backend/Web` is the HTTP API boundary and composition root. Keep endpoints thin: translate HTTP input/output and dispatch Application requests through `ISender`.
 - `src/backend/Worker` is the separate executable that hosts the Hangfire Server; the API must never register a Hangfire Server.
+- `src/backend/MigrationService` is a one-shot executable that applies EF Core migrations before Aspire starts Web and Worker.
+- `src/backend/AppHost` is the Aspire orchestrator for local development: PostgreSQL, migrations, Web, and Worker. Keep it free of business logic.
 - `src/backend/ServiceDefaults` contains shared observability, health-check, and resilience defaults.
 - `src/backend/Shared` contains contracts needed across orchestration boundaries. Do not move domain or application business rules here.
 - `src/clients` is reserved for future client applications (for example a React dashboard); no backend code belongs there.

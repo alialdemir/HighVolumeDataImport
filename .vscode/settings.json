@@ -1,0 +1,6 @@
+{
+  "dotnet.defaultSolution": "HighVolumeDataImport.sln",
+  "files.exclude": {
+    "**/artifacts": true
+  }
+}

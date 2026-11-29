@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build-apphost",
+      "type": "shell",
+      "command": "dotnet build ${workspaceFolder}/src/backend/AppHost/HighVolumeDataImport.AppHost.csproj --configuration Debug --nologo",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

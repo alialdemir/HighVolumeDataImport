@@ -22,6 +22,7 @@
         "vscode": {
             "extensions": [
                 "ms-dotnettools.csdevkit",
+                "microsoft-aspire.aspire-vscode",
                 "ms-azuretools.vscode-docker",
                 "GitHub.vscode-github-actions"
             ]

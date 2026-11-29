@@ -58,6 +58,17 @@
       "groupName": ".NET dependencies"
     },
     {
+      "description": "Aspire AppHost SDK and CLI must be upgraded together; review major bumps manually",
+      "matchPackageNames": [
+        "/^Aspire\\.Hosting/",
+        "Aspire.AppHost.Sdk"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Group Angular updates",
       "groupName": "Angular",
       "matchPackageNames": [

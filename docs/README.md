@@ -24,6 +24,8 @@ Projects:
 | `src/backend/Infrastructure` | EF Core, PostgreSQL COPY writer, CSV/file adapters, Hangfire client. |
 | `src/backend/Web` | HTTP API, ProblemDetails, OpenAPI/Scalar, optional API key. |
 | `src/backend/Worker` | Executable Hangfire Server, queues, concurrency, health endpoints. |
+| `src/backend/MigrationService` | One-shot EF Core migration runner used by Aspire before Web/Worker start. |
+| `src/backend/AppHost` | Aspire orchestrator for PostgreSQL, migrations, Web, and Worker. |
 | `src/backend/ServiceDefaults` | OpenTelemetry and health/resilience defaults. |
 | `src/backend/Shared` | Shared constant names. |
 | `src/clients` | Reserved for future client applications (currently empty). |
@@ -43,7 +45,19 @@ The Hangfire **Server** is registered only in `src/backend/Worker/Program.cs`. T
   dotnet tool install --global dotnet-ef --version 10.*
   ```
 
-## Local development (without Docker Compose)
+## Local development with Aspire (recommended)
+
+```bash
+aspire run
+# or: dotnet run --project src/backend/AppHost/HighVolumeDataImport.AppHost.csproj --launch-profile http
+```
+
+Aspire starts PostgreSQL, applies migrations, then starts the API and Worker
+with dynamic ports shown in the Aspire dashboard. VS Code users can press F5
+with the committed **Aspire AppHost (http)** configuration. See
+[docs/aspire.md](aspire.md) for resource details and the dashboard workflow.
+
+## Local development (without Aspire or Docker Compose)
 
 ```bash
 dotnet restore HighVolumeDataImport.sln
@@ -56,7 +70,7 @@ dotnet ef database update \
   --project src/backend/Infrastructure/Infrastructure.csproj \
   --startup-project src/backend/Web/Web.csproj
 
-dotnet run --project src/backend/Web         # http://localhost:5000 (API + Scalar at /scalar)
+dotnet run --project src/backend/Web         # http://localhost:5145 (API + Scalar at /scalar)
 dotnet run --project src/backend/Worker      # http://localhost:8081 (health only)
 ```
 
@@ -132,7 +146,7 @@ Detailed endpoint contracts are in [docs/api-documentation.md](docs/api-document
 | `Hangfire:WorkerCount` | `4` | Hangfire worker threads per process. |
 | `Hangfire:PollingIntervalSeconds` | `5` | Queue poll interval. |
 | `Hangfire:InvisibilityTimeoutMinutes` | `30` | Timeout before an interrupted job is requeued. |
-| `Worker:HealthUrls` | `http://+:8081` | Separate worker health listener. |
+| `Worker:HealthUrls` | unset (launch profile uses `http://localhost:8081`) | Optional override for the separate worker health listener; Aspire injects `ASPNETCORE_URLS` instead. |
 | `Worker:ShutdownTimeoutSeconds` | `30` | Grace period for in-flight batches. |
 | `Security:ApiKey` | unset | When set, API requests require `X-Api-Key`. |
 

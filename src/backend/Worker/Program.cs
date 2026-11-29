@@ -16,8 +16,14 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
     .Enrich.WithProperty("Application", "HighVolumeDataImport.Worker")
     .WriteTo.Console(outputTemplate: "[{Timestamp:o} {Level:u3}] {Message:lj} {Properties:j}{NewLine}{Exception}"));
 
-// Health endpoint is intentionally on a separate port from the API.
-builder.WebHost.UseUrls(builder.Configuration["Worker:HealthUrls"] ?? "http://+:8081");
+// Health endpoint is intentionally on a separate listener from the API. An
+// explicit Worker:HealthUrls still wins (tests and standalone override), while
+// Aspire's injected ASPNETCORE_URLS is respected when no override is supplied.
+var configuredHealthUrls = builder.Configuration["Worker:HealthUrls"];
+if (!string.IsNullOrWhiteSpace(configuredHealthUrls))
+{
+    builder.WebHost.UseUrls(configuredHealthUrls);
+}
 
 builder.AddServiceDefaults();
 builder.AddApplicationServices();

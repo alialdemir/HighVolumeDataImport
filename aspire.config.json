@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "src/backend/AppHost/HighVolumeDataImport.AppHost.csproj"
+  }
+}

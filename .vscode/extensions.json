@@ -1,0 +1,7 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csdevkit",
+    "microsoft-aspire.aspire-vscode",
+    "ms-azuretools.vscode-docker"
+  ]
+}

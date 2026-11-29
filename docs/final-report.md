@@ -4,7 +4,7 @@ All figures below come from actual local runs on 2026-11-28/29. Nothing is estim
 
 ## 1. Project architecture
 
-12-project .NET 10 solution following Clean Architecture:
+14-project .NET 10 solution following Clean Architecture (including the Aspire AppHost and one-shot migration service):
 
 ```text
 Web (API) ─┐
@@ -16,7 +16,7 @@ Tests ─────┘                     └──────────�
 
 ## 2. Technologies
 
-.NET 10 (LTS), C# minimal APIs, EF Core 10 + Npgsql, PostgreSQL 16, Hangfire 1.8.25 with Hangfire.PostgreSql 1.21.1, CsvHelper 34.1.0, MediatR, FluentValidation, Serilog.AspNetCore 11.0.0, Scalar/OpenAPI, NUnit + Shouldly + Moq + Testcontainers + Respawn + WebApplicationFactory, Docker Compose, GitHub Actions.
+.NET 10 (LTS), C# minimal APIs, EF Core 10 + Npgsql, PostgreSQL 16, Hangfire 1.8.25 with Hangfire.PostgreSql 1.21.1, CsvHelper 34.1.0, MediatR, FluentValidation, Serilog.AspNetCore 11.0.0, Scalar/OpenAPI, NUnit + Shouldly + Moq + Testcontainers + Respawn + WebApplicationFactory, .NET Aspire 13.6.5 AppHost, Docker Compose, GitHub Actions.
 
 No Redis was added (no real requirement), and no UI project was created (bonus only).
 
@@ -126,7 +126,15 @@ See section 6. 1→8 workers raised aggregate throughput from 15,510 to 50,175 r
 - GitHub Actions `ci.yml`: restore, build, all tests with coverage, test-artifact upload, and separate API/Worker Docker builds. **Verified remotely**: run [46201033909](https://github.com/alialdemir/HighVolumeDataImport/actions/runs/46201033909) completed with `success` on all three jobs (`build-and-test`, `docker (api)`, `docker (worker)`), and the runner logs show the same 46/51/15/10 test results as locally.
 - A CodeQL workflow was initially included but removed: SARIF upload fails on a private personal repository because GitHub Advanced Security has not been purchased (API returns `422 Advanced security has not been purchased`). The required CI pipeline is unaffected.
 
-## 17. Git commit history
+## 17. Aspire local orchestration
+
+- `src/backend/AppHost` starts PostgreSQL 16 (`postgres:16-alpine`, persistent volume), a one-shot `MigrationService`, the API, and the Worker. All process endpoints are dynamically allocated and shown in the Aspire dashboard, so two sessions cannot collide on fixed ports.
+- Both app resources call `WaitForCompletion(migrations)`, so the schema is ready before any request or Hangfire job.
+- The AppHost injects `ConnectionStrings__HighVolumeDataImportDb` and a shared `artifacts/aspire-uploads` path into Web and Worker. The Worker respects Aspire's `ASPNETCORE_URLS` unless `Worker:HealthUrls` is explicitly set.
+- A live AppHost run reached healthy `web` and `worker` resources, applied migrations, and processed a generated 20-row CSV to completion through the dynamic Web URL.
+- VS Code F5 uses the committed `.vscode/launch.json` / `tasks.json`; see `docs/aspire.md` and ADR-004. Docker Compose remains the deployment-shaped path.
+
+## 18. Git commit history
 
 16 meaningful commits at the time of writing (`git log --oneline`):
 
@@ -153,7 +161,7 @@ A subsequent refactor moves all backend projects under `src/backend/` and adds `
 
 Remote: `https://github.com/alialdemir/HighVolumeDataImport.git` (private).
 
-## 18. Self-assessment (88/100)
+## 19. Self-assessment (88/100)
 
 | Criterion | Score | Rationale |
 | --- | ---: | --- |
@@ -165,7 +173,7 @@ Remote: `https://github.com/alialdemir/HighVolumeDataImport.git` (private).
 | F. Error handling / security (10) | 8 | ProblemDetails, validation, escaping, optional API key, env secrets; no full authentication/authorization model or container filesystem hardening. |
 | G. Test quality (10) | 9 | 122/122 passing, real PostgreSQL, concurrency and end-to-end coverage; Web direct line coverage 32.65% (exercised via HTTP tests instead). |
 
-## 19. Gaps and possible improvements
+## 20. Gaps and possible improvements
 
 1. Bonus React dashboard not implemented (explicitly optional; base score unaffected).
 2. CPU usage, per-batch duration, and PostgreSQL-side query timing not captured by the harness.
