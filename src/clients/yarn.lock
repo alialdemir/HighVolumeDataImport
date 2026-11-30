@@ -2861,6 +2861,7 @@ __metadata:
   dependencies:
     "@my/config": "npm:0.0.1"
     "@tamagui/build": "npm:2.0.0-rc.16"
+    "@tamagui/lucide-icons": "npm:2.0.0-rc.16"
     "@tamagui/toast": "npm:2.0.0-rc.16"
     tamagui: "npm:2.0.0-rc.16"
   languageName: unknown

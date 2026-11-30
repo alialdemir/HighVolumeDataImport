@@ -2,7 +2,7 @@
 
 import { RotateCw } from '@tamagui/lucide-icons'
 import { memo, useCallback, useMemo, useState } from 'react'
-import { Button, ScrollView, SizableText, XStack, YStack } from '@my/ui'
+import { Button, ScrollView, SizableText, XStack, YStack } from 'tamagui'
 import { DataGridHeader } from './DataGridHeader'
 import { DataGridPagination } from './DataGridPagination'
 import { DataGridRow } from './DataGridRow'

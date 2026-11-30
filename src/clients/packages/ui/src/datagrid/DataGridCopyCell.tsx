@@ -3,7 +3,7 @@
 import { Check, Copy } from '@tamagui/lucide-icons'
 import { memo, useCallback, useEffect, useState } from 'react'
 import { Platform } from 'react-native'
-import { Button, SizableText, XStack } from '@my/ui'
+import { Button, SizableText, XStack } from 'tamagui'
 import { gridLabelProps } from './a11y'
 
 const FEEDBACK_MS = 1500

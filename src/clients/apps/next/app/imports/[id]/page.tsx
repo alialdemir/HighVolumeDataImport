@@ -1,6 +1,6 @@
 'use client'
 
-import { AdminShell } from 'app/components/AdminShell'
+import { AdminShell } from 'app/features/admin-shell'
 import { ImportDetailScreen } from 'app/features/imports/detail-screen'
 import { useParams } from 'solito/navigation'
 

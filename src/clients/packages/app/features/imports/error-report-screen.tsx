@@ -1,14 +1,22 @@
 'use client'
 
-import { Button, Card, Separator, SizableText, XStack, YStack } from '@my/ui'
+import {
+  Button,
+  Card,
+  ErrorView,
+  LoadingView,
+  Pagination,
+  Separator,
+  SizableText,
+  XStack,
+  YStack,
+} from '@my/ui'
 import { useState } from 'react'
 import { useAppRouter } from 'app/navigation/use-app-router'
 import { useImportErrors } from '../../api/hooks'
 import type { ApiClient } from '../../api/client'
 import { ImportErrorType } from '../../api/types'
 import { useApi } from '../../provider/ApiProvider'
-import { Pagination } from '../../components/Pagination'
-import { ErrorView, LoadingView } from '../../components/StateViews'
 import { errorMessage, formatDateTime } from '../../lib/format'
 import { downloadErrorReport } from './download-error-report'
 

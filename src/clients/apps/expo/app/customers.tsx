@@ -1,4 +1,4 @@
-import { AdminShell } from 'app/components/AdminShell'
+import { AdminShell } from 'app/features/admin-shell'
 import { CustomersScreen } from 'app/features/customers/screen'
 import { SafeArea } from 'app/provider/safe-area'
 import { Stack } from 'expo-router'

@@ -1,7 +1,7 @@
 'use client'
 
 import { memo } from 'react'
-import { SizableText } from '@my/ui'
+import { SizableText } from 'tamagui'
 
 interface DataGridDateCellProps {
   value: unknown

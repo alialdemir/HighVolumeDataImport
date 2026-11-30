@@ -1,7 +1,7 @@
 'use client'
 
 import { memo } from 'react'
-import { SizableText, XStack } from '@my/ui'
+import { SizableText, XStack } from 'tamagui'
 import { DataGridActionsCell } from './DataGridActionsCell'
 import { DataGridBooleanCell } from './DataGridBooleanCell'
 import { DataGridCopyCell } from './DataGridCopyCell'

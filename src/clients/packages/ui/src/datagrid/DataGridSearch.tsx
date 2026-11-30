@@ -2,7 +2,7 @@
 
 import { Search, X } from '@tamagui/lucide-icons'
 import { memo, useCallback, useRef, useState } from 'react'
-import { Button, Input, XStack } from '@my/ui'
+import { Button, Input, XStack } from 'tamagui'
 import { gridLabelProps } from './a11y'
 
 interface DataGridSearchProps {

@@ -1,8 +1,8 @@
 'use client'
 
 import type { UploadFile } from 'app/api/types'
-import { AdminShell } from 'app/components/AdminShell'
-import { UploadDropZone } from 'app/components/UploadDropZone'
+import { AdminShell } from 'app/features/admin-shell'
+import { UploadDropZone } from '@my/ui'
 import { UploadScreen } from 'app/features/imports/upload-screen'
 import { useRouter } from 'solito/navigation'
 import { useState } from 'react'

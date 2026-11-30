@@ -1,5 +1,10 @@
-import { Button, Paragraph, Spinner, YStack } from '@my/ui'
-import { errorMessage } from '../lib/format'
+import { Button, Paragraph, Spinner, YStack } from 'tamagui'
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message
+  if (typeof error === 'string') return error
+  return 'An unexpected error occurred.'
+}
 
 export function LoadingView({ label = 'Loading…' }: { label?: string }) {
   return (

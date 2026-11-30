@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from '@tamagui/lucide-icons'
 import { memo, useState } from 'react'
-import { Button, ListItem, Popover, SizableText, XStack, YGroup, YStack } from '@my/ui'
+import { Button, ListItem, Popover, SizableText, XStack, YGroup, YStack } from 'tamagui'
 
 interface DataGridPaginationProps {
   page: number

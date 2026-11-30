@@ -1,16 +1,6 @@
 'use client'
 
-import {
-  Button,
-  H2,
-  Paragraph,
-  ScrollView,
-  SizableText,
-  SwitchThemeButton,
-  XStack,
-  YStack,
-} from '@my/ui'
-import { useIsMobile } from './datagrid'
+import { Button, H2, Paragraph, ScrollView, SizableText, XStack, YStack } from 'tamagui'
 import {
   DatabaseZap,
   FileUp,
@@ -21,10 +11,10 @@ import {
   UsersRound,
   X,
 } from '@tamagui/lucide-icons'
-import { useAppPathname } from 'app/navigation/use-app-pathname'
-import { useAppRouter } from 'app/navigation/use-app-router'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Platform } from 'react-native'
+import { useIsMobile } from './datagrid'
+import { SwitchThemeButton } from './SwitchThemeButton'
 
 const NAV_ITEMS = [
   { label: 'Dashboard', route: '/', icon: LayoutDashboard },
@@ -141,14 +131,17 @@ function NavButton({
 export function AdminShell({
   title,
   subtitle,
+  pathname,
+  onNavigate,
   children,
 }: {
   title: string
   subtitle?: string
+  /** Current route, supplied by the host app so this component stays router-agnostic. */
+  pathname: string
+  onNavigate: (href: string) => void
   children: ReactNode
 }) {
-  const router = useAppRouter()
-  const pathname = useAppPathname()
   const web = Platform.OS === 'web'
   const isMobile = useIsMobile()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -196,7 +189,7 @@ export function AdminShell({
               key={item.route}
               item={item}
               active={isRouteActive(item.route, pathname)}
-              onPress={() => router.push(item.route)}
+              onPress={() => onNavigate(item.route)}
             />
           ))}
 
@@ -346,7 +339,7 @@ export function AdminShell({
                 active={isRouteActive(item.route, pathname)}
                 onPress={() => {
                   setMenuOpen(false)
-                  router.push(item.route)
+                  onNavigate(item.route)
                 }}
               />
             ))}

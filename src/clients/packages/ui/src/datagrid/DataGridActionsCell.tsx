@@ -2,7 +2,7 @@
 
 import { MoreVertical } from '@tamagui/lucide-icons'
 import { isValidElement, memo, useMemo, useState } from 'react'
-import { Button, ListItem, Popover, SizableText, YGroup } from '@my/ui'
+import { Button, ListItem, Popover, SizableText, YGroup } from 'tamagui'
 import { gridLabelProps } from './a11y'
 import type { DataGridAction } from './types'
 

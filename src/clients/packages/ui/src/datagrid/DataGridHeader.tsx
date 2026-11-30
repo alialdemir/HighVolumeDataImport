@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, ArrowUpDown } from '@tamagui/lucide-icons'
 import { memo } from 'react'
-import { Button, SizableText, XStack } from '@my/ui'
+import { Button, SizableText, XStack } from 'tamagui'
 import { getColumnMinWidth, getColumnWidth } from './columnLayout'
 import type { DataGridColumn, SortOrder } from './types'
 

@@ -1,4 +1,4 @@
-import { AdminShell } from 'app/components/AdminShell'
+import { AdminShell } from 'app/features/admin-shell'
 import { ErrorReportScreen } from 'app/features/imports/error-report-screen'
 import { SafeArea } from 'app/provider/safe-area'
 import { Stack, useLocalSearchParams } from 'expo-router'

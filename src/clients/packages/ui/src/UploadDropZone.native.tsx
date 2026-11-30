@@ -1,4 +1,4 @@
-import { YStack } from '@my/ui'
+import { YStack } from 'tamagui'
 import type { ReactNode } from 'react'
 
 export function UploadDropZone({ children }: { children: ReactNode }) {

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Platform } from 'react-native'
-import { useMedia } from '@my/ui'
+import { useMedia } from 'tamagui'
 
 /** Native screens always use the compact layout. On web, `sm` is a min-width breakpoint (640px). */
 export function useIsMobile() {

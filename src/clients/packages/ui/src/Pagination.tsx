@@ -1,5 +1,7 @@
-import { Button, SizableText, XStack } from '@my/ui'
-import { formatNumber } from '../lib/format'
+import { Button, SizableText, XStack } from 'tamagui'
+
+const numberFormatter = new Intl.NumberFormat('en-US')
+const formatNumber = (value: number) => numberFormatter.format(value)
 
 export function Pagination({
   page,

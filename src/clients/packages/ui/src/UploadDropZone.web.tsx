@@ -1,16 +1,15 @@
 'use client'
 
-import { YStack } from '@my/ui'
+import { YStack } from 'tamagui'
 import type { DragEvent, ReactNode } from 'react'
 import { useState } from 'react'
-import type { UploadFile } from '../api/types'
+import type { DroppedFile } from './upload-types'
 
-// Default web implementation. Platform bundlers prefer `.web.tsx` / `.native.tsx`.
 export function UploadDropZone({
   onFiles,
   children,
 }: {
-  onFiles?: (file: UploadFile) => void
+  onFiles?: (file: DroppedFile) => void
   children: ReactNode
 }) {
   const [active, setActive] = useState(false)

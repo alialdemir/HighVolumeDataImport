@@ -1,7 +1,7 @@
 'use client'
 
 import { memo } from 'react'
-import { SizableText, YStack } from '@my/ui'
+import { SizableText, YStack } from 'tamagui'
 
 /** Values an API may use for "true": a real boolean, a flag number, or a status string. */
 const TRUTHY_TEXTS = new Set(['true', 'active', 'yes', 'enabled', '1'])

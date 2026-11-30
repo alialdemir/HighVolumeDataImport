@@ -24,8 +24,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p packages/app/tsconfig.json && tsc --noEmit -p apps/next/tsconfig.json && tsc --noEmit -p apps/expo/tsconfig.json",
-    "lint": "biome check packages/app apps/next/app apps/expo/app apps/next/__tests__",
-    "lint:fix": "biome check --write packages/app apps/next/app apps/expo/app apps/next/__tests__",
+    "lint": "biome check packages/app packages/ui apps/next/app apps/expo/app apps/next/__tests__",
+    "lint:fix": "biome check --write packages/app packages/ui apps/next/app apps/expo/app apps/next/__tests__",
     "prepare": "husky"
   },
   "resolutions": {

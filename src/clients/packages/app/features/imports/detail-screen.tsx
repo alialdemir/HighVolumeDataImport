@@ -4,10 +4,13 @@ import {
   Button,
   Card,
   Dialog,
+  ErrorView,
+  LoadingView,
   Paragraph,
   Progress,
   Separator,
   SizableText,
+  StatusBadge,
   XStack,
   YStack,
 } from '@my/ui'
@@ -16,8 +19,6 @@ import type { ReactNode } from 'react'
 import { useAppRouter } from 'app/navigation/use-app-router'
 import { useCancelImport, useImport, useImportSummary, useRetryImport } from '../../api/hooks'
 import { isActiveImportStatus } from '../../api/types'
-import { ErrorView, LoadingView } from '../../components/StateViews'
-import { StatusBadge } from '../../components/StatusBadge'
 import {
   errorMessage,
   formatBytes,
@@ -25,6 +26,8 @@ import {
   formatDuration,
   formatNumber,
   formatRate,
+  statusColor,
+  statusLabel,
 } from '../../lib/format'
 
 function InfoRow({ label, value }: { label: string; value: ReactNode }) {
@@ -165,7 +168,10 @@ export function ImportDetailScreen({ id }: { id: string }) {
               {id}
             </SizableText>
           </YStack>
-          <StatusBadge status={job.status} />
+          <StatusBadge
+            label={statusLabel(job.status)}
+            color={statusColor(job.status)}
+          />
         </XStack>
         <Separator />
         <InfoRow

@@ -1,7 +1,18 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, Card, Input, SizableText, XStack, YStack } from '@my/ui'
+import {
+  Button,
+  Card,
+  ErrorView,
+  Input,
+  LoadingView,
+  Pagination,
+  SizableText,
+  StatusBadge,
+  XStack,
+  YStack,
+} from '@my/ui'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useAppRouter } from 'app/navigation/use-app-router'
@@ -9,10 +20,7 @@ import { z } from 'zod'
 import { useImports } from '../../api/hooks'
 import type { ImportListParams, ImportStatus } from '../../api/types'
 import { ImportStatus as Status } from '../../api/types'
-import { Pagination } from '../../components/Pagination'
-import { ErrorView, LoadingView } from '../../components/StateViews'
-import { StatusBadge } from '../../components/StatusBadge'
-import { formatDateTime, formatNumber } from '../../lib/format'
+import { formatDateTime, formatNumber, statusColor, statusLabel } from '../../lib/format'
 
 const PAGE_SIZE = 20
 
@@ -249,7 +257,10 @@ export function HistoryScreen() {
                 {formatDateTime(job.createdAt)}
               </SizableText>
             </YStack>
-            <StatusBadge status={job.status} />
+            <StatusBadge
+              label={statusLabel(job.status)}
+              color={statusColor(job.status)}
+            />
           </XStack>
           <XStack
             gap="$4"

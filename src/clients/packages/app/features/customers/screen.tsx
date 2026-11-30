@@ -1,12 +1,19 @@
 'use client'
 
-import { Button, Dialog, SizableText, XStack, YStack } from '@my/ui'
+import {
+  Button,
+  DataGrid,
+  type DataGridColumn,
+  Dialog,
+  ErrorView,
+  SizableText,
+  XStack,
+  YStack,
+} from '@my/ui'
 import { Eye, X } from '@tamagui/lucide-icons'
 import { useEffect, useState } from 'react'
 import type { Customer } from '../../api/types'
 import { useCustomer, useCustomers } from '../../api/hooks'
-import { DataGrid, type DataGridColumn } from '../../components/datagrid'
-import { ErrorView } from '../../components/StateViews'
 import { formatDateTime } from '../../lib/format'
 
 const PAGE_SIZE = 5

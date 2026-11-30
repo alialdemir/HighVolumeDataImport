@@ -1,4 +1,4 @@
-import { Card, H3, Paragraph, YStack } from '@my/ui'
+import { Card, H3, Paragraph, YStack } from 'tamagui'
 import type { ComponentProps, ReactNode } from 'react'
 
 export function MetricCard({

@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@my/config": "0.0.1",
+    "@tamagui/lucide-icons": "2.0.0-rc.16",
     "@tamagui/toast": "2.0.0-rc.16",
     "tamagui": "2.0.0-rc.16"
   },

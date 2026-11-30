@@ -1,13 +1,23 @@
 'use client'
 
-import { Button, Card, H3, Paragraph, Separator, SizableText, XStack, YStack } from '@my/ui'
+import {
+  Button,
+  Card,
+  ErrorView,
+  H3,
+  LoadingView,
+  MetricCard,
+  Paragraph,
+  Separator,
+  SizableText,
+  StatusBadge,
+  useIsMobile,
+  XStack,
+  YStack,
+} from '@my/ui'
 import { useAppRouter } from 'app/navigation/use-app-router'
 import { useImportStats, useImports } from '../../api/hooks'
-import { ErrorView, LoadingView } from '../../components/StateViews'
-import { MetricCard } from '../../components/MetricCard'
-import { StatusBadge } from '../../components/StatusBadge'
-import { useIsMobile } from '../../components/datagrid/useIsMobile'
-import { formatDateTime, formatNumber } from '../../lib/format'
+import { formatDateTime, formatNumber, statusColor, statusLabel } from '../../lib/format'
 
 export function DashboardScreen() {
   const router = useAppRouter()
@@ -149,7 +159,10 @@ export function DashboardScreen() {
                   {formatDateTime(job.createdAt)}
                 </SizableText>
               </YStack>
-              <StatusBadge status={job.status} />
+              <StatusBadge
+                label={statusLabel(job.status)}
+                color={statusColor(job.status)}
+              />
               <SizableText
                 size="$2"
                 color="$color10"

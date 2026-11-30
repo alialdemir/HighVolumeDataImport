@@ -1,10 +1,9 @@
 'use client'
 
-import { Button, Card, Paragraph, SizableText, Spinner, XStack, YStack } from '@my/ui'
+import { Button, Card, ErrorView, Paragraph, SizableText, Spinner, XStack, YStack } from '@my/ui'
 import { useState } from 'react'
 import { useUploadImport } from '../../api/hooks'
 import type { UploadFile } from '../../api/types'
-import { ErrorView } from '../../components/StateViews'
 import { errorMessage, formatBytes } from '../../lib/format'
 import { validateCsvFile } from '../../lib/upload'
 
